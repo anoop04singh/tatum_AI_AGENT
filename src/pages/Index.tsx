@@ -31,7 +31,7 @@ const Index = () => {
     } else {
       const genAI = new GoogleGenerativeAI(geminiApiKey);
       const model = genAI.getGenerativeModel({
-        model: "gemini-pro",
+        model: "gemini-2.5-flash",
         systemInstruction: `You are a blockchain analysis assistant. Your goal is to understand user requests about blockchain addresses.
         1. If the user wants to check if an address is malicious, respond ONLY with a JSON object: {"action": "check_malicious_address", "address": "EXTRACTED_ADDRESS"}.
         2. If the user wants to see the portfolio or balance of an address, respond ONLY with a JSON object: {"action": "get_wallet_portfolio", "address": "EXTRACTED_ADDRESS"}.
