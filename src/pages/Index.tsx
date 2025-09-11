@@ -1,49 +1,37 @@
 import { useState, useEffect, useRef } from "react";
 import { Header } from "@/components/Header";
-import { ApiKeyDialog } from "@/components/ApiKeyDialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Send } from "lucide-react";
+import { Send, AlertTriangle } from "lucide-react";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { showError, showSuccess } from "@/utils/toast";
+import { showError } from "@/utils/toast";
 
 type Message = {
   role: "user" | "model";
   content: string;
 };
 
+// Read API keys from environment variables
+const tatumApiKey = import.meta.env.VITE_TATUM_API_KEY;
+const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY;
+
 const Index = () => {
-  const [tatumApiKey, setTatumApiKey] = useState<string | null>(null);
-  const [geminiApiKey, setGeminiApiKey] = useState<string | null>(null);
-  const [isApiDialogOpen, setIsApiDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const [apiKeysMissing, setApiKeysMissing] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const tatumKey = localStorage.getItem("tatumApiKey");
-    const geminiKey = localStorage.getItem("geminiApiKey");
-    if (!tatumKey || !geminiKey) {
-      setIsApiDialogOpen(true);
-    } else {
-      setTatumApiKey(tatumKey);
-      setGeminiApiKey(geminiKey);
+    if (!tatumApiKey || !geminiApiKey) {
+      setApiKeysMissing(true);
+      showError("API keys are missing. Please set them in your .env file.");
     }
   }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
-
-  const handleSaveApiKeys = (tatumKey: string, geminiKey: string) => {
-    localStorage.setItem("tatumApiKey", tatumKey);
-    localStorage.setItem("geminiApiKey", geminiKey);
-    setTatumApiKey(tatumKey);
-    setGeminiApiKey(geminiKey);
-    setIsApiDialogOpen(false);
-    showSuccess("API keys saved successfully!");
-  };
 
   const checkMaliciousAddress = async (address: string) => {
     if (!tatumApiKey) return;
@@ -84,8 +72,18 @@ const Index = () => {
       const instruction = `You are a blockchain analysis assistant. Your goal is to determine if the user wants to check if a blockchain address is malicious. If they do, extract the address. Respond with a JSON object in the format: {"action": "check_malicious_address", "address": "EXTRACTED_ADDRESS"}. If the user's query is not about checking a malicious address, respond with: {"action": "other", "address": null}. User query: "${prompt}"`;
 
       const result = await model.generateContent(instruction);
-      const responseText = result.response.text().replace(/```json|```/g, '').trim();
-      const parsedResponse = JSON.parse(responseText);
+      const response = result.response;
+      const responseText = response.text();
+      
+      let parsedResponse;
+      try {
+        // Clean up potential markdown formatting from the response
+        const cleanedText = responseText.replace(/```json|```/g, '').trim();
+        parsedResponse = JSON.parse(cleanedText);
+      } catch (parseError) {
+        console.error("Failed to parse JSON from Gemini response:", responseText);
+        throw new Error("Received an invalid response from the AI model.");
+      }
 
       let modelResponseContent = "I'm not sure how to help with that. You can ask me to check if a blockchain address is malicious.";
 
@@ -103,8 +101,9 @@ const Index = () => {
       setMessages((prev) => [...prev, { role: "model", content: modelResponseContent }]);
     } catch (error) {
       console.error(error);
-      showError("Failed to get response from AI model.");
-      setMessages((prev) => [...prev, { role: "model", content: "Sorry, something went wrong on my end." }]);
+      const errorMessage = error instanceof Error ? error.message : "Failed to get response from AI model.";
+      showError(errorMessage);
+      setMessages((prev) => [...prev, { role: "model", content: `Sorry, something went wrong: ${errorMessage}` }]);
     } finally {
       setIsLoading(false);
     }
@@ -118,12 +117,24 @@ const Index = () => {
           <div className="flex-1 p-4 overflow-y-auto space-y-6">
             {messages.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center h-full">
-                <h2 className="text-2xl font-bold text-foreground">
-                  Ask me anything about blockchain data
-                </h2>
-                <p className="text-muted-foreground mt-2">
-                  For example: "Is 0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae a malicious address?"
-                </p>
+                 {apiKeysMissing ? (
+                  <div className="text-center text-destructive">
+                    <AlertTriangle className="mx-auto h-12 w-12" />
+                    <h2 className="mt-4 text-2xl font-bold">Configuration Error</h2>
+                    <p className="mt-2">
+                      Your API keys are not configured. Please create a `.env` file and add your Tatum and Gemini API keys.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <h2 className="text-2xl font-bold text-foreground">
+                      Ask me anything about blockchain data
+                    </h2>
+                    <p className="text-muted-foreground mt-2">
+                      For example: "Is 0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae a malicious address?"
+                    </p>
+                  </>
+                )}
               </div>
             ) : (
               messages.map((msg, index) => (
@@ -148,15 +159,15 @@ const Index = () => {
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && !isLoading && handleSubmit()}
-                placeholder="Ask about a blockchain address..."
+                placeholder={apiKeysMissing ? "API Keys not configured" : "Ask about a blockchain address..."}
                 className="pr-12 h-12 text-base"
-                disabled={isLoading || isApiDialogOpen}
+                disabled={isLoading || apiKeysMissing}
               />
               <Button
                 size="icon"
                 className="absolute top-1/2 right-2 -translate-y-1/2"
                 onClick={handleSubmit}
-                disabled={isLoading || !prompt.trim() || isApiDialogOpen}
+                disabled={isLoading || !prompt.trim() || apiKeysMissing}
               >
                 <Send className="h-5 w-5" />
               </Button>
@@ -164,7 +175,6 @@ const Index = () => {
           </div>
         </div>
       </main>
-      <ApiKeyDialog open={isApiDialogOpen} onSave={handleSaveApiKeys} />
     </div>
   );
 };
