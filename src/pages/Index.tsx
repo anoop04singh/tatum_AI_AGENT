@@ -3,7 +3,7 @@ import { Header } from "@/components/Header";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Send, AlertTriangle } from "lucide-react";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAI, ChatSession } from "@google/generative-ai";
 import { showError } from "@/utils/toast";
 
 type Message = {
@@ -20,12 +20,20 @@ const Index = () => {
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [apiKeysMissing, setApiKeysMissing] = useState(false);
+  const [chat, setChat] = useState<ChatSession | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!tatumApiKey || !geminiApiKey) {
       setApiKeysMissing(true);
       showError("API keys are missing. Please set them in your .env file.");
+    } else {
+      const genAI = new GoogleGenerativeAI(geminiApiKey);
+      const model = genAI.getGenerativeModel({
+        model: "gemini-pro",
+        systemInstruction: `You are a blockchain analysis assistant. Your goal is to determine if the user wants to check if a blockchain address is malicious. If they do, extract the address. Respond ONLY with a JSON object in the format: {"action": "check_malicious_address", "address": "EXTRACTED_ADDRESS"}. If the user's query is not about checking a malicious address, respond ONLY with: {"action": "other", "address": null}. Do not add any other text or markdown formatting to your response.`,
+      });
+      setChat(model.startChat());
     }
   }, []);
 
@@ -58,26 +66,21 @@ const Index = () => {
   };
 
   const handleSubmit = async () => {
-    if (!prompt.trim() || !geminiApiKey) return;
+    if (!prompt.trim() || !chat) return;
 
     setIsLoading(true);
     const userMessage: Message = { role: "user", content: prompt };
     setMessages((prev) => [...prev, userMessage]);
+    const currentPrompt = prompt;
     setPrompt("");
 
     try {
-      const genAI = new GoogleGenerativeAI(geminiApiKey);
-      const model = genAI.getGenerativeModel({ model: "gemini-pro" });
-
-      const instruction = `You are a blockchain analysis assistant. Your goal is to determine if the user wants to check if a blockchain address is malicious. If they do, extract the address. Respond with a JSON object in the format: {"action": "check_malicious_address", "address": "EXTRACTED_ADDRESS"}. If the user's query is not about checking a malicious address, respond with: {"action": "other", "address": null}. User query: "${prompt}"`;
-
-      const result = await model.generateContent(instruction);
+      const result = await chat.sendMessage(currentPrompt);
       const response = result.response;
       const responseText = response.text();
       
       let parsedResponse;
       try {
-        // Clean up potential markdown formatting from the response
         const cleanedText = responseText.replace(/```json|```/g, '').trim();
         parsedResponse = JSON.parse(cleanedText);
       } catch (parseError) {
@@ -161,13 +164,13 @@ const Index = () => {
                 onKeyDown={(e) => e.key === 'Enter' && !isLoading && handleSubmit()}
                 placeholder={apiKeysMissing ? "API Keys not configured" : "Ask about a blockchain address..."}
                 className="pr-12 h-12 text-base"
-                disabled={isLoading || apiKeysMissing}
+                disabled={isLoading || apiKeysMissing || !chat}
               />
               <Button
                 size="icon"
                 className="absolute top-1/2 right-2 -translate-y-1/2"
                 onClick={handleSubmit}
-                disabled={isLoading || !prompt.trim() || apiKeysMissing}
+                disabled={isLoading || !prompt.trim() || apiKeysMissing || !chat}
               >
                 <Send className="h-5 w-5" />
               </Button>
