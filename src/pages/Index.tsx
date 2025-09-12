@@ -6,13 +6,15 @@ import { Send, AlertTriangle } from "lucide-react";
 import { GoogleGenerativeAI, ChatSession } from "@google/generative-ai";
 import { showError } from "@/utils/toast";
 import { PortfolioDisplay } from "@/components/PortfolioDisplay";
+import { TransactionHistoryDisplay } from "@/components/TransactionHistoryDisplay";
+import { ExchangeRateDisplay } from "@/components/ExchangeRateDisplay";
+import { systemInstruction } from "@/lib/data";
 
 type Message = {
   role: "user" | "model";
   content: string | React.ReactNode;
 };
 
-// Read API keys from environment variables
 const tatumApiKey = import.meta.env.VITE_TATUM_API_KEY;
 const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY;
 
@@ -32,11 +34,7 @@ const Index = () => {
       const genAI = new GoogleGenerativeAI(geminiApiKey);
       const model = genAI.getGenerativeModel({
         model: "gemini-2.5-flash",
-        systemInstruction: `You are a blockchain analysis assistant. Your goal is to understand user requests about blockchain addresses.
-        1. If the user wants to check if an address is malicious, respond ONLY with a JSON object: {"action": "check_malicious_address", "address": "EXTRACTED_ADDRESS"}.
-        2. If the user wants to see the portfolio or balance of an address, respond ONLY with a JSON object: {"action": "get_wallet_portfolio", "address": "EXTRACTED_ADDRESS"}.
-        3. For any other query, respond ONLY with: {"action": "other", "address": null}.
-        Do not add any other text or markdown formatting to your response.`,
+        systemInstruction,
       });
       setChat(model.startChat());
     }
@@ -59,8 +57,7 @@ const Index = () => {
       return await response.json();
     } catch (error) {
       console.error(error);
-      if (error instanceof Error) showError(error.message);
-      else showError("An unknown error occurred during the API call.");
+      showError(error instanceof Error ? error.message : "An unknown API error occurred.");
       return null;
     }
   };
@@ -78,30 +75,48 @@ const Index = () => {
       const result = await chat.sendMessage(currentPrompt);
       const responseText = result.response.text().replace(/```json|```/g, "").trim();
       const parsedResponse = JSON.parse(responseText);
+      const { action, parameters } = parsedResponse;
 
-      let modelResponseContent: string | React.ReactNode = "I'm not sure how to help with that. You can ask me to check an address or get its portfolio.";
+      let modelResponseContent: string | React.ReactNode = "I'm not sure how to help with that. You can ask me about wallet portfolios, transaction history, or exchange rates.";
 
-      if (parsedResponse.action === "check_malicious_address" && parsedResponse.address) {
-        const tatumResult = await callTatumApi(`security/address/${parsedResponse.address}`);
-        if (tatumResult) {
-          modelResponseContent = tatumResult.status === 'malicious'
-            ? `The address ${parsedResponse.address} is identified as malicious. Sources: ${tatumResult.sources.join(", ")}.`
-            : `The address ${parsedResponse.address} appears to be safe.`;
-        } else {
-          modelResponseContent = `Sorry, I couldn't verify the address ${parsedResponse.address}.`;
+      switch (action) {
+        case "check_malicious_address": {
+          const tatumResult = await callTatumApi(`security/address/${parameters.address}`);
+          modelResponseContent = tatumResult
+            ? tatumResult.status === 'malicious'
+              ? `The address ${parameters.address} is identified as malicious. Sources: ${tatumResult.sources.join(", ")}.`
+              : `The address ${parameters.address} appears to be safe.`
+            : `Sorry, I couldn't verify the address ${parameters.address}.`;
+          break;
         }
-      } else if (parsedResponse.action === "get_wallet_portfolio" && parsedResponse.address) {
-        const tatumResult = await callTatumApi(`portfolio/address/${parsedResponse.address}`);
-        if (tatumResult && tatumResult.assets) {
-          modelResponseContent = <PortfolioDisplay address={parsedResponse.address} portfolio={tatumResult.assets} />;
-        } else {
-          modelResponseContent = `Sorry, I couldn't fetch the portfolio for ${parsedResponse.address}.`;
+        case "get_wallet_portfolio": {
+          const tatumResult = await callTatumApi(`portfolio/address/${parameters.address}`);
+          modelResponseContent = tatumResult?.assets
+            ? <PortfolioDisplay address={parameters.address} portfolio={tatumResult.assets} />
+            : `Sorry, I couldn't fetch the portfolio for ${parameters.address}.`;
+          break;
+        }
+        case "get_transaction_history": {
+          if (!parameters.chain) {
+            modelResponseContent = "Please specify a blockchain to check for transactions (e.g., Ethereum, Bitcoin, Solana).";
+          } else {
+            const tatumResult = await callTatumApi(`${parameters.chain}/account/transaction/${parameters.address}?pageSize=5`);
+            modelResponseContent = tatumResult
+              ? <TransactionHistoryDisplay address={parameters.address} transactions={tatumResult} chain={parameters.chain} />
+              : `Sorry, I couldn't fetch transactions for ${parameters.address} on ${parameters.chain}.`;
+          }
+          break;
+        }
+        case "get_exchange_rate": {
+          const tatumResult = await callTatumApi(`tatum/rate/${parameters.currency}?basePair=${parameters.basePair}`);
+          modelResponseContent = tatumResult?.value
+            ? <ExchangeRateDisplay currency={parameters.currency} basePair={parameters.basePair} rate={tatumResult.value} />
+            : `Sorry, I couldn't get the exchange rate for ${parameters.currency}/${parameters.basePair}.`;
+          break;
         }
       }
-
       setMessages((prev) => [...prev, { role: "model", content: modelResponseContent }]);
     } catch (error) {
-      console.error(error);
       const errorMessage = error instanceof Error ? error.message : "Failed to get response from AI model.";
       showError(errorMessage);
       setMessages((prev) => [...prev, { role: "model", content: `Sorry, something went wrong: ${errorMessage}` }]);
@@ -122,30 +137,19 @@ const Index = () => {
                   <div className="text-center text-destructive">
                     <AlertTriangle className="mx-auto h-12 w-12" />
                     <h2 className="mt-4 text-2xl font-bold">Configuration Error</h2>
-                    <p className="mt-2">
-                      Your API keys are not configured. Please create a `.env` file and add your Tatum and Gemini API keys.
-                    </p>
+                    <p className="mt-2">Your API keys are not configured. Please create a `.env` file and add your Tatum and Gemini API keys.</p>
                   </div>
                 ) : (
                   <>
-                    <h2 className="text-2xl font-bold text-foreground">
-                      Ask me anything about blockchain data
-                    </h2>
-                    <p className="text-muted-foreground mt-2">
-                      For example: "What's in the wallet 0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae?"
-                    </p>
+                    <h2 className="text-2xl font-bold text-foreground">Ask me anything about blockchain data</h2>
+                    <p className="text-muted-foreground mt-2">For example: "What's the price of Bitcoin in USD?"</p>
                   </>
                 )}
               </div>
             ) : (
               messages.map((msg, index) => (
-                <div
-                  key={index}
-                  className={`flex items-start gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-                >
-                  <div
-                    className={`max-w-xl p-3 rounded-lg ${msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}
-                  >
+                <div key={index} className={`flex items-start gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                  <div className={`max-w-xl p-3 rounded-lg ${msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
                     {typeof msg.content === 'string' ? <p className="text-sm leading-relaxed">{msg.content}</p> : msg.content}
                   </div>
                 </div>
@@ -153,7 +157,6 @@ const Index = () => {
             )}
             <div ref={messagesEndRef} />
           </div>
-
           <div className="p-4 border-t">
             <div className="relative">
               <Input
@@ -164,12 +167,7 @@ const Index = () => {
                 className="pr-12 h-12 text-base"
                 disabled={isLoading || apiKeysMissing || !chat}
               />
-              <Button
-                size="icon"
-                className="absolute top-1/2 right-2 -translate-y-12"
-                onClick={handleSubmit}
-                disabled={isLoading || !prompt.trim() || apiKeysMissing || !chat}
-              >
+              <Button size="icon" className="absolute top-1/2 right-2 -translate-y-1/2" onClick={handleSubmit} disabled={isLoading || !prompt.trim() || apiKeysMissing || !chat}>
                 <Send className="h-5 w-5" />
               </Button>
             </div>
