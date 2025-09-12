@@ -1,13 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-
-interface Transaction {
-  hash: string;
-  to: string;
-  from: string;
-  value: string;
-  chain: string;
-}
+import { Transaction } from "@/lib/types";
 
 interface TransactionHistoryDisplayProps {
   address: string;

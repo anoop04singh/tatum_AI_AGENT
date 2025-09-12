@@ -9,11 +9,7 @@ import { PortfolioDisplay } from "@/components/PortfolioDisplay";
 import { TransactionHistoryDisplay } from "@/components/TransactionHistoryDisplay";
 import { ExchangeRateDisplay } from "@/components/ExchangeRateDisplay";
 import { systemInstruction } from "@/lib/data";
-
-type Message = {
-  role: "user" | "model";
-  content: string | React.ReactNode;
-};
+import { Message } from "@/lib/types";
 
 const tatumApiKey = import.meta.env.VITE_TATUM_API_KEY;
 const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY;

@@ -1,12 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-
-interface PortfolioItem {
-  symbol: string;
-  balance: string;
-  usdValue: string;
-  chain: string;
-}
+import { PortfolioItem } from "@/lib/types";
 
 interface PortfolioDisplayProps {
   address: string;
