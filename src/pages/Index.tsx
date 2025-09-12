@@ -29,7 +29,7 @@ const Index = () => {
     } else {
       const genAI = new GoogleGenerativeAI(geminiApiKey);
       const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash",
+        model: "gemini-1.5-flash",
         systemInstruction,
       });
       setChat(model.startChat());
@@ -69,48 +69,65 @@ const Index = () => {
 
     try {
       const result = await chat.sendMessage(currentPrompt);
-      const responseText = result.response.text().replace(/```json|```/g, "").trim();
-      const parsedResponse = JSON.parse(responseText);
-      const { action, parameters } = parsedResponse;
+      const responseText = result.response.text().trim();
+      
+      let modelResponseContent: string | React.ReactNode;
 
-      let modelResponseContent: string | React.ReactNode = "I'm not sure how to help with that. You can ask me about wallet portfolios, transaction history, or exchange rates.";
+      try {
+        // Attempt to parse as JSON for tool call
+        const cleanedResponseText = responseText.replace(/```json|```/g, "").trim();
+        const parsedResponse = JSON.parse(cleanedResponseText);
+        
+        if (parsedResponse.action && parsedResponse.parameters) {
+            const { action, parameters } = parsedResponse;
 
-      switch (action) {
-        case "check_malicious_address": {
-          const tatumResult = await callTatumApi(`security/address/${parameters.address}`);
-          modelResponseContent = tatumResult
-            ? tatumResult.status === 'malicious'
-              ? `The address ${parameters.address} is identified as malicious. Sources: ${tatumResult.sources.join(", ")}.`
-              : `The address ${parameters.address} appears to be safe.`
-            : `Sorry, I couldn't verify the address ${parameters.address}.`;
-          break;
+            modelResponseContent = "I'm not sure how to help with that. You can ask me about wallet portfolios, transaction history, or exchange rates.";
+
+            switch (action) {
+              case "check_malicious_address": {
+                const tatumResult = await callTatumApi(`security/address/${parameters.address}`);
+                modelResponseContent = tatumResult
+                  ? tatumResult.status === 'malicious'
+                    ? `The address ${parameters.address} is identified as malicious. Sources: ${tatumResult.sources.join(", ")}.`
+                    : `The address ${parameters.address} appears to be safe.`
+                  : `Sorry, I couldn't verify the address ${parameters.address}.`;
+                break;
+              }
+              case "get_wallet_portfolio": {
+                const tatumResult = await callTatumApi(`portfolio/address/${parameters.address}`);
+                modelResponseContent = tatumResult?.assets
+                  ? <PortfolioDisplay address={parameters.address} portfolio={tatumResult.assets} />
+                  : `Sorry, I couldn't fetch the portfolio for ${parameters.address}.`;
+                break;
+              }
+              case "get_transaction_history": {
+                if (!parameters.chain) {
+                  modelResponseContent = "Please specify a blockchain to check for transactions (e.g., Ethereum, Bitcoin, Solana).";
+                } else {
+                  const tatumResult = await callTatumApi(`${parameters.chain}/account/transaction/${parameters.address}?pageSize=5`);
+                  modelResponseContent = tatumResult
+                    ? <TransactionHistoryDisplay address={parameters.address} transactions={tatumResult} chain={parameters.chain} />
+                    : `Sorry, I couldn't fetch transactions for ${parameters.address} on ${parameters.chain}.`;
+                }
+                break;
+              }
+              case "get_exchange_rate": {
+                const tatumResult = await callTatumApi(`tatum/rate/${parameters.currency}?basePair=${parameters.basePair}`);
+                modelResponseContent = tatumResult?.value
+                  ? <ExchangeRateDisplay currency={parameters.currency} basePair={parameters.basePair} rate={tatumResult.value} />
+                  : `Sorry, I couldn't get the exchange rate for ${parameters.currency}/${parameters.basePair}.`;
+                break;
+              }
+            }
+        } else {
+            // If JSON is not a tool call, treat as conversational
+            modelResponseContent = responseText;
         }
-        case "get_wallet_portfolio": {
-          const tatumResult = await callTatumApi(`portfolio/address/${parameters.address}`);
-          modelResponseContent = tatumResult?.assets
-            ? <PortfolioDisplay address={parameters.address} portfolio={tatumResult.assets} />
-            : `Sorry, I couldn't fetch the portfolio for ${parameters.address}.`;
-          break;
-        }
-        case "get_transaction_history": {
-          if (!parameters.chain) {
-            modelResponseContent = "Please specify a blockchain to check for transactions (e.g., Ethereum, Bitcoin, Solana).";
-          } else {
-            const tatumResult = await callTatumApi(`${parameters.chain}/account/transaction/${parameters.address}?pageSize=5`);
-            modelResponseContent = tatumResult
-              ? <TransactionHistoryDisplay address={parameters.address} transactions={tatumResult} chain={parameters.chain} />
-              : `Sorry, I couldn't fetch transactions for ${parameters.address} on ${parameters.chain}.`;
-          }
-          break;
-        }
-        case "get_exchange_rate": {
-          const tatumResult = await callTatumApi(`tatum/rate/${parameters.currency}?basePair=${parameters.basePair}`);
-          modelResponseContent = tatumResult?.value
-            ? <ExchangeRateDisplay currency={parameters.currency} basePair={parameters.basePair} rate={tatumResult.value} />
-            : `Sorry, I couldn't get the exchange rate for ${parameters.currency}/${parameters.basePair}.`;
-          break;
-        }
+      } catch (e) {
+        // If parsing fails, it's a conversational response
+        modelResponseContent = responseText;
       }
+
       setMessages((prev) => [...prev, { role: "model", content: modelResponseContent }]);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to get response from AI model.";
