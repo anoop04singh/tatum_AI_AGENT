@@ -10,6 +10,7 @@ import { TransactionHistoryDisplay } from "@/components/TransactionHistoryDispla
 import { NftMetadataDisplay } from "@/components/NftMetadataDisplay";
 import { NftPortfolioDisplay } from "@/components/NftPortfolioDisplay";
 import { TransactionSimulationDisplay } from "@/components/TransactionSimulationDisplay";
+import { SuggestionChips } from "@/components/SuggestionChips";
 import { getTatumSdk } from "@/lib/tatum";
 import { systemInstruction } from "@/lib/data";
 import { Message, PortfolioItem } from "@/lib/types";
@@ -24,6 +25,7 @@ const Index = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [apiKeysMissing, setApiKeysMissing] = useState(false);
   const [chat, setChat] = useState<ChatSession | null>(null);
+  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,17 +49,12 @@ const Index = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
 
-  const handleSubmit = async () => {
-    if (!prompt.trim() || !chat) return;
-
+  const executeAICall = async (promptToAI: string) => {
+    if (!chat) return;
     setIsLoading(true);
-    const userMessage: Message = { role: "user", content: prompt };
-    setMessages((prev) => [...prev, userMessage]);
-    const currentPrompt = prompt;
-    setPrompt("");
 
     try {
-      const result = await chat.sendMessage(currentPrompt);
+      const result = await chat.sendMessage(promptToAI);
       const responseText = result.response.text().trim();
       
       let modelResponseContent: string | React.ReactNode;
@@ -67,107 +64,99 @@ const Index = () => {
       try {
         parsedResponse = JSON.parse(cleanedResponseText);
       } catch (error) {
-        // Not valid JSON, so it's a conversational response
         parsedResponse = null;
       }
 
       if (parsedResponse && parsedResponse.action && parsedResponse.parameters) {
-        // It's a tool call, execute it
         try {
           const { action, parameters } = parsedResponse;
           const { chain } = parameters;
 
           if (!chain) {
-            modelResponseContent = "You need to specify a blockchain network (e.g., ethereum, bitcoin).";
-          } else {
-            modelResponseContent = `I'm not sure how to help with that. You can ask me about wallet portfolios, transaction history, or NFT metadata.`;
+            const modelMessage: Message = {
+              role: "model",
+              content: "Please select a blockchain to continue.",
+              suggestions: ['Ethereum', 'Polygon', 'Bitcoin', 'Solana']
+            };
+            setMessages(prev => [...prev, modelMessage]);
+            setPendingPrompt(promptToAI);
+            return;
+          }
+          
+          modelResponseContent = `I'm not sure how to help with that. You can ask me about wallet portfolios, transaction history, or NFT metadata.`;
 
-            switch (action) {
-              case "get_wallet_portfolio":
-              case "get_fungible_balance":
-              case "get_nft_balance": {
-                const { address } = parameters;
-                const tokenTypes = {
-                  "get_wallet_portfolio": ['native'],
-                  "get_fungible_balance": ['fungible'],
-                  "get_nft_balance": ['nft'],
-                }[action] as ('native' | 'fungible' | 'nft')[];
-                
-                const tatum = await getTatumSdk(chain);
-                const balanceResponse = await tatum.address.getBalance({ addresses: [address], tokenTypes });
-                console.log(`${action} Response:`, balanceResponse);
+          switch (action) {
+            case "get_wallet_portfolio":
+            case "get_fungible_balance":
+            case "get_nft_balance": {
+              const { address } = parameters;
+              const tokenTypes = {
+                "get_wallet_portfolio": ['native'],
+                "get_fungible_balance": ['fungible'],
+                "get_nft_balance": ['nft'],
+              }[action] as ('native' | 'fungible' | 'nft')[];
+              
+              const tatum = await getTatumSdk(chain);
+              const balanceResponse = await tatum.address.getBalance({ addresses: [address], tokenTypes });
+              if (balanceResponse.error) throw new Error(balanceResponse.error.message);
+              const portfolio: PortfolioItem[] = balanceResponse.data.map(b => ({ ...b, chain }));
 
-                if (balanceResponse.error) throw new Error(balanceResponse.error.message);
-                const portfolio: PortfolioItem[] = balanceResponse.data.map(b => ({ ...b, chain }));
-
-                if (action === 'get_nft_balance') {
-                  modelResponseContent = <NftPortfolioDisplay address={address} nfts={portfolio} />;
-                } else {
-                  modelResponseContent = <PortfolioDisplay address={address} portfolio={portfolio} />;
-                }
-                break;
+              if (action === 'get_nft_balance') {
+                modelResponseContent = <NftPortfolioDisplay address={address} nfts={portfolio} />;
+              } else {
+                modelResponseContent = <PortfolioDisplay address={address} portfolio={portfolio} />;
               }
-              case "get_transaction_history": {
-                const { address } = parameters;
-                const tatum = await getTatumSdk(chain);
-                const response = await tatum.address.getTransactions({ address, pageSize: 5 });
-                console.log("Transaction History Response:", response);
-                if (response.error) throw new Error(response.error.message);
-                modelResponseContent = <TransactionHistoryDisplay address={address} transactions={response.data} chain={chain} />;
-                break;
-              }
-              case "get_nft_metadata": {
-                const { tokenAddress, tokenId } = parameters;
-                const tatum = await getTatumSdk(chain);
-                const response = await tatum.nft.getNftMetadata({ tokenAddress, tokenId });
-                console.log("NFT Metadata Response:", response);
-                if (response.error) throw new Error(response.error.message);
-                modelResponseContent = response.data 
-                  ? <NftMetadataDisplay data={response.data} />
-                  : `Sorry, I couldn't fetch metadata for that NFT.`;
-                break;
-              }
-              case "simulate_native_transfer": {
-                const { from, to, value } = parameters;
-                const tatum = await getTatumSdk(chain, [TransactionSimulator]);
-                // Convert the value from a string like "0.1" to a string in wei
-                const [integer, fraction = ''] = value.split('.');
-                const paddedFraction = fraction.padEnd(18, '0').slice(0, 18);
-                const valueInWei = BigInt(integer + paddedFraction).toString();
-                
-                const response = await tatum.extension(TransactionSimulator).simulateTransfer({ from, to, value: valueInWei });
-                console.log("Native Simulation Response:", response);
-                modelResponseContent = <TransactionSimulationDisplay data={response} />;
-                break;
-              }
-              case "simulate_erc20_transfer": {
-                const { from, to, tokenContractAddress, value } = parameters;
-                const tatum = await getTatumSdk(chain, [TransactionSimulator]);
-                const response = await tatum.extension(TransactionSimulator).erc20.simulateTransfer({ from, to, tokenContractAddress, value });
-                console.log("ERC-20 Simulation Response:", response);
-                modelResponseContent = <TransactionSimulationDisplay data={response} />;
-                break;
-              }
+              break;
+            }
+            case "get_transaction_history": {
+              const { address } = parameters;
+              const tatum = await getTatumSdk(chain);
+              const response = await tatum.address.getTransactions({ address, pageSize: 5 });
+              if (response.error) throw new Error(response.error.message);
+              modelResponseContent = <TransactionHistoryDisplay address={address} transactions={response.data} chain={chain} />;
+              break;
+            }
+            case "get_nft_metadata": {
+              const { tokenAddress, tokenId } = parameters;
+              const tatum = await getTatumSdk(chain);
+              const response = await tatum.nft.getNftMetadata({ tokenAddress, tokenId });
+              if (response.error) throw new Error(response.error.message);
+              modelResponseContent = response.data 
+                ? <NftMetadataDisplay data={response.data} />
+                : `Sorry, I couldn't fetch metadata for that NFT.`;
+              break;
+            }
+            case "simulate_native_transfer": {
+              const { from, to, value } = parameters;
+              const tatum = await getTatumSdk(chain, [TransactionSimulator]);
+              const [integer, fraction = ''] = value.split('.');
+              const paddedFraction = fraction.padEnd(18, '0').slice(0, 18);
+              const valueInWei = BigInt(integer + paddedFraction).toString();
+              
+              const response = await tatum.extension(TransactionSimulator).simulateTransfer({ from, to, value: valueInWei });
+              modelResponseContent = <TransactionSimulationDisplay data={response} />;
+              break;
+            }
+            case "simulate_erc20_transfer": {
+              const { from, to, tokenContractAddress, value } = parameters;
+              const tatum = await getTatumSdk(chain, [TransactionSimulator]);
+              const response = await tatum.extension(TransactionSimulator).erc20.simulateTransfer({ from, to, tokenContractAddress, value });
+              modelResponseContent = <TransactionSimulationDisplay data={response} />;
+              break;
             }
           }
+          setMessages((prev) => [...prev, { role: "model", content: modelResponseContent }]);
         } catch (toolError) {
           console.error("Error processing AI action:", toolError);
-          if (toolError instanceof Error) {
-              if (toolError.message.includes("Unsupported or unrecognized chain")) {
-                  modelResponseContent = `Sorry, I don't recognize the blockchain "${(toolError.message.split('"')[1] || 'that')}". Please try a different one.`;
-              } else {
-                  modelResponseContent = `Sorry, I couldn't complete that request. The tool failed with the following error: ${toolError.message}`;
-              }
-          } else {
-              modelResponseContent = "An unknown error occurred while processing your request.";
-          }
+          const errorMessage = toolError instanceof Error ? toolError.message : "An unknown error occurred.";
+          const userFriendlyMessage = errorMessage.includes("Unsupported or unrecognized chain")
+            ? `Sorry, I don't recognize the blockchain "${(errorMessage.split('"')[1] || 'that')}". Please try a different one.`
+            : `Sorry, I couldn't complete that request. The tool failed with an error: ${errorMessage}`;
+          setMessages((prev) => [...prev, { role: "model", content: userFriendlyMessage }]);
         }
       } else {
-        // It's a conversational response
-        modelResponseContent = responseText;
+        setMessages((prev) => [...prev, { role: "model", content: responseText }]);
       }
-
-      setMessages((prev) => [...prev, { role: "model", content: modelResponseContent }]);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to get response from AI model.";
       showError(errorMessage);
@@ -176,6 +165,25 @@ const Index = () => {
       setIsLoading(false);
     }
   };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!prompt.trim()) return;
+    const currentPrompt = prompt;
+    setMessages((prev) => [...prev, { role: "user", content: currentPrompt }]);
+    setPrompt("");
+    await executeAICall(currentPrompt);
+  };
+
+  const handleSuggestionClick = async (suggestion: string) => {
+    if (!pendingPrompt) return;
+    setMessages(prev => [...prev, { role: 'user', content: suggestion }]);
+    const newPrompt = `${pendingPrompt} on ${suggestion}`;
+    setPendingPrompt(null);
+    await executeAICall(newPrompt);
+  };
+
+  const lastMessage = messages[messages.length - 1];
 
   return (
     <div className="flex flex-col h-screen bg-background">
@@ -230,22 +238,29 @@ const Index = () => {
                 </div>
               </div>
             )}
+            {lastMessage?.role === 'model' && lastMessage.suggestions && !isLoading && (
+              <div className="flex justify-start pl-12">
+                <SuggestionChips
+                  suggestions={lastMessage.suggestions}
+                  onSuggestionClick={handleSuggestionClick}
+                />
+              </div>
+            )}
             <div ref={messagesEndRef} />
           </div>
           <div className="p-4 border-t bg-background">
-            <div className="relative">
+            <form onSubmit={handleSubmit} className="relative">
               <Input
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && !isLoading && handleSubmit()}
                 placeholder={apiKeysMissing ? "API Keys not configured" : "Ask about a blockchain address..."}
                 className="pr-12 h-12 text-base"
                 disabled={isLoading || apiKeysMissing || !chat}
               />
-              <Button size="icon" className="absolute top-1/2 right-2 -translate-y-1/2" onClick={handleSubmit} disabled={isLoading || !prompt.trim() || apiKeysMissing || !chat}>
+              <Button type="submit" size="icon" className="absolute top-1/2 right-2 -translate-y-1/2" disabled={isLoading || !prompt.trim() || apiKeysMissing || !chat}>
                 <Send className="h-5 w-5" />
               </Button>
-            </div>
+            </form>
           </div>
         </div>
       </main>

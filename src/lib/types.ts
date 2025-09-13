@@ -29,6 +29,7 @@ export interface Transaction {
 export type Message = {
   role: "user" | "model";
   content: string | React.ReactNode;
+  suggestions?: string[];
 };
 
 export interface NftMetadata {
