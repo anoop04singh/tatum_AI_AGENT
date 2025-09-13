@@ -135,7 +135,7 @@ const Index = () => {
                 const paddedFraction = fraction.padEnd(18, '0').slice(0, 18);
                 const valueInWei = BigInt(integer + paddedFraction).toString();
                 
-                const response = await tatum.extension(TransactionSimulator).native.simulateTransfer({ from, to, value: valueInWei });
+                const response = await tatum.extension(TransactionSimulator).simulateTransfer({ from, to, value: valueInWei });
                 console.log("Native Simulation Response:", response);
                 modelResponseContent = <TransactionSimulationDisplay data={response} />;
                 break;
