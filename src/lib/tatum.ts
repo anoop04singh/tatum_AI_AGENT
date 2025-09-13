@@ -31,7 +31,9 @@ export const getTatumSdk = async (chain: SupportedChains) => {
 
   const tatum = await TatumSDK.init({
     network: networkConfig.network,
-    apiKey: tatumApiKey,
+    apiKey: {
+      v4: tatumApiKey,
+    },
   });
 
   return tatum;
