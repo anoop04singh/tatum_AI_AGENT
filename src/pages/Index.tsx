@@ -83,12 +83,12 @@ const Index = () => {
             modelResponseContent = `I'm not sure how to help with that. You can ask me about wallet portfolios, transaction history, or NFT metadata.`;
 
             switch (action) {
-              case "get_native_balance":
+              case "get_wallet_portfolio":
               case "get_fungible_balance":
               case "get_nft_balance": {
                 const { address } = parameters;
                 const tokenTypes = {
-                  "get_native_balance": ['native'],
+                  "get_wallet_portfolio": ['native'],
                   "get_fungible_balance": ['fungible'],
                   "get_nft_balance": ['nft'],
                 }[action] as ('native' | 'fungible' | 'nft')[];

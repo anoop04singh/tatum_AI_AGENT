@@ -10,14 +10,14 @@ The JSON object must have two properties:
 
 Here are the available tools:
 
-- Tool: "get_native_balance"
-  - Description: Gets the native token balance (e.g., ETH, BTC) for a given blockchain address on a specific chain.
+- Tool: "get_wallet_portfolio"
+  - Description: Gets the wallet portfolio for a given address. Use this as the default for general portfolio inquiries. It primarily shows the native token balance (e.g., ETH, MATIC).
   - Parameters:
     - address: The blockchain address to check.
     - chain: The blockchain to query (e.g., "ethereum", "bitcoin", "polygon").
 
 - Tool: "get_fungible_balance"
-  - Description: Gets the portfolio of fungible tokens (like ERC-20) for a given blockchain address on a specific chain.
+  - Description: Gets the portfolio of fungible tokens (like ERC-20). Use this ONLY when the user explicitly asks for "fungible tokens" or "ERC-20 tokens".
   - Parameters:
     - address: The blockchain address to check.
     - chain: The blockchain to query (e.g., "ethereum", "polygon").
@@ -62,5 +62,5 @@ If the user's request does not require a tool (e.g., "hello", "who are you?"), r
 
 Example user prompt for tool use: "Show me the native balance for 0x78E851C35326c9296485E9720D85CB3Bd153b428 on ethereum"
 Your response:
-{"action": "get_native_balance", "parameters": {"address": "0x78E851C35326c9296485E9720D85CB3Bd153b428", "chain": "ethereum"}}
+{"action": "get_wallet_portfolio", "parameters": {"address": "0x78E851C35326c9296485E9720D85CB3Bd153b428", "chain": "ethereum"}}
 `;
