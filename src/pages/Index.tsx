@@ -61,89 +61,97 @@ const Index = () => {
       const responseText = result.response.text().trim();
       
       let modelResponseContent: string | React.ReactNode;
+      const cleanedResponseText = responseText.replace(/```json|```/g, "").trim();
+      let parsedResponse;
 
       try {
-        const cleanedResponseText = responseText.replace(/```json|```/g, "").trim();
-        const parsedResponse = JSON.parse(cleanedResponseText);
-        
-        if (parsedResponse.action && parsedResponse.parameters) {
-            const { action, parameters } = parsedResponse;
-            const { chain } = parameters;
+        parsedResponse = JSON.parse(cleanedResponseText);
+      } catch (error) {
+        // Not valid JSON, so it's a conversational response
+        parsedResponse = null;
+      }
 
-            if (!chain) {
-              modelResponseContent = "You need to specify a blockchain network (e.g., ethereum, bitcoin).";
-            } else {
-              modelResponseContent = `I'm not sure how to help with that. You can ask me about wallet portfolios, transaction history, or NFT metadata.`;
+      if (parsedResponse && parsedResponse.action && parsedResponse.parameters) {
+        // It's a tool call, execute it
+        try {
+          const { action, parameters } = parsedResponse;
+          const { chain } = parameters;
 
-              switch (action) {
-                case "get_native_balance":
-                case "get_fungible_balance":
-                case "get_nft_balance": {
-                  const { address } = parameters;
-                  const tokenTypes = {
-                    "get_native_balance": ['native'],
-                    "get_fungible_balance": ['fungible'],
-                    "get_nft_balance": ['nft'],
-                  }[action] as ('native' | 'fungible' | 'nft')[];
-                  
-                  const tatum = await getTatumSdk(chain);
-                  const balanceResponse = await tatum.address.getBalance({ addresses: [address], tokenTypes });
-                  console.log(`${action} Response:`, balanceResponse);
+          if (!chain) {
+            modelResponseContent = "You need to specify a blockchain network (e.g., ethereum, bitcoin).";
+          } else {
+            modelResponseContent = `I'm not sure how to help with that. You can ask me about wallet portfolios, transaction history, or NFT metadata.`;
 
-                  if (balanceResponse.error) throw new Error(balanceResponse.error.message);
-                  const portfolio: PortfolioItem[] = balanceResponse.data.map(b => ({ ...b, chain }));
+            switch (action) {
+              case "get_native_balance":
+              case "get_fungible_balance":
+              case "get_nft_balance": {
+                const { address } = parameters;
+                const tokenTypes = {
+                  "get_native_balance": ['native'],
+                  "get_fungible_balance": ['fungible'],
+                  "get_nft_balance": ['nft'],
+                }[action] as ('native' | 'fungible' | 'nft')[];
+                
+                const tatum = await getTatumSdk(chain);
+                const balanceResponse = await tatum.address.getBalance({ addresses: [address], tokenTypes });
+                console.log(`${action} Response:`, balanceResponse);
 
-                  if (action === 'get_nft_balance') {
-                    modelResponseContent = <NftPortfolioDisplay address={address} nfts={portfolio} />;
-                  } else {
-                    modelResponseContent = <PortfolioDisplay address={address} portfolio={portfolio} />;
-                  }
-                  break;
+                if (balanceResponse.error) throw new Error(balanceResponse.error.message);
+                const portfolio: PortfolioItem[] = balanceResponse.data.map(b => ({ ...b, chain }));
+
+                if (action === 'get_nft_balance') {
+                  modelResponseContent = <NftPortfolioDisplay address={address} nfts={portfolio} />;
+                } else {
+                  modelResponseContent = <PortfolioDisplay address={address} portfolio={portfolio} />;
                 }
-                case "get_transaction_history": {
-                  const { address } = parameters;
-                  const tatum = await getTatumSdk(chain);
-                  const response = await tatum.address.getTransactions({ address, pageSize: 5 });
-                  console.log("Transaction History Response:", response);
-                  if (response.error) throw new Error(response.error.message);
-                  modelResponseContent = <TransactionHistoryDisplay address={address} transactions={response.data} chain={chain} />;
-                  break;
-                }
-                case "get_nft_metadata": {
-                  const { tokenAddress, tokenId } = parameters;
-                  const tatum = await getTatumSdk(chain);
-                  const response = await tatum.nft.getNftMetadata({ tokenAddress, tokenId });
-                  console.log("NFT Metadata Response:", response);
-                  if (response.error) throw new Error(response.error.message);
-                  modelResponseContent = response.data 
-                    ? <NftMetadataDisplay data={response.data} />
-                    : `Sorry, I couldn't fetch metadata for that NFT.`;
-                  break;
-                }
-                case "simulate_erc20_transfer": {
-                  const { from, to, tokenContractAddress, value } = parameters;
-                  const tatum = await getTatumSdk(chain, [TransactionSimulator]);
-                  const response = await tatum.extension(TransactionSimulator).erc20.simulateTransfer({ from, to, tokenContractAddress, value });
-                  console.log("Simulation Response:", response);
-                  modelResponseContent = <TransactionSimulationDisplay data={response} />;
-                  break;
-                }
+                break;
+              }
+              case "get_transaction_history": {
+                const { address } = parameters;
+                const tatum = await getTatumSdk(chain);
+                const response = await tatum.address.getTransactions({ address, pageSize: 5 });
+                console.log("Transaction History Response:", response);
+                if (response.error) throw new Error(response.error.message);
+                modelResponseContent = <TransactionHistoryDisplay address={address} transactions={response.data} chain={chain} />;
+                break;
+              }
+              case "get_nft_metadata": {
+                const { tokenAddress, tokenId } = parameters;
+                const tatum = await getTatumSdk(chain);
+                const response = await tatum.nft.getNftMetadata({ tokenAddress, tokenId });
+                console.log("NFT Metadata Response:", response);
+                if (response.error) throw new Error(response.error.message);
+                modelResponseContent = response.data 
+                  ? <NftMetadataDisplay data={response.data} />
+                  : `Sorry, I couldn't fetch metadata for that NFT.`;
+                break;
+              }
+              case "simulate_erc20_transfer": {
+                const { from, to, tokenContractAddress, value } = parameters;
+                const tatum = await getTatumSdk(chain, [TransactionSimulator]);
+                const response = await tatum.extension(TransactionSimulator).erc20.simulateTransfer({ from, to, tokenContractAddress, value });
+                console.log("Simulation Response:", response);
+                modelResponseContent = <TransactionSimulationDisplay data={response} />;
+                break;
               }
             }
-        } else {
-            modelResponseContent = responseText;
+          }
+        } catch (toolError) {
+          console.error("Error processing AI action:", toolError);
+          if (toolError instanceof Error) {
+              if (toolError.message.includes("Unsupported or unrecognized chain")) {
+                  modelResponseContent = `Sorry, I don't recognize the blockchain "${(toolError.message.split('"')[1] || 'that')}". Please try a different one.`;
+              } else {
+                  modelResponseContent = `Sorry, I couldn't complete that request. The tool failed with the following error: ${toolError.message}`;
+              }
+          } else {
+              modelResponseContent = "An unknown error occurred while processing your request.";
+          }
         }
-      } catch (e) {
-        console.error("Error processing AI action:", e);
-        if (e instanceof Error) {
-            if (e.message.includes("Unsupported or unrecognized chain")) {
-                modelResponseContent = `Sorry, I don't recognize the blockchain "${(e.message.split('"')[1] || 'that')}". Please try a different one.`;
-            } else {
-                modelResponseContent = `Sorry, I couldn't complete that request. The simulation failed with the following error: ${e.message}`;
-            }
-        } else {
-            modelResponseContent = responseText;
-        }
+      } else {
+        // It's a conversational response
+        modelResponseContent = responseText;
       }
 
       setMessages((prev) => [...prev, { role: "model", content: modelResponseContent }]);
