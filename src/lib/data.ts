@@ -11,9 +11,11 @@ The JSON object must have two properties:
 Here are the available tools:
 
 - Tool: "get_wallet_portfolio"
-  - Description: Gets the portfolio of all assets (native and token balances with their USD value) for a given blockchain address.
+  - Description: Gets the portfolio of all assets (native, fungible tokens, NFTs) for a given blockchain address on a specific chain.
   - Parameters:
     - address: The blockchain address to check.
+    - chain: The blockchain to query (e.g., "ethereum-mainnet", "solana-mainnet", "polygon-mainnet").
+    - tokenTypes: (Optional) Comma-separated list of token types to filter by (e.g., "native,fungible").
 
 - Tool: "get_transaction_history"
   - Description: Gets the recent transaction history for a given blockchain address on a specific chain.
@@ -48,7 +50,7 @@ Here are the available tools:
 
 If the user's request does not require a tool (e.g., "hello", "who are you?"), respond with a conversational message. Do NOT output JSON in this case.
 
-Example user prompt for tool use: "Is 0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B a bad address?"
+Example user prompt for tool use: "Show me the native tokens for 0x66a50A05e8e86d5BBC3b5784E07E11b373943F52 on ethereum-mainnet"
 Your response:
-{"action": "check_malicious_address", "parameters": {"address": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B"}}
+{"action": "get_wallet_portfolio", "parameters": {"address": "0x66a50A05e8e86d5BBC3b5784E07E11b373943F52", "chain": "ethereum-mainnet", "tokenTypes": "native"}}
 `;

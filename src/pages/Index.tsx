@@ -86,10 +86,19 @@ const Index = () => {
 
             switch (action) {
               case "get_wallet_portfolio": {
-                const tatumResult = await callTatumApi(`data/portfolio/address/${parameters.address}`, 'v4');
-                modelResponseContent = tatumResult?.assets
-                  ? <PortfolioDisplay address={parameters.address} portfolio={tatumResult.assets} />
-                  : `Sorry, I couldn't fetch the portfolio for ${parameters.address}.`;
+                const { address, chain, tokenTypes } = parameters;
+                if (!chain) {
+                  modelResponseContent = "Please specify a blockchain to check for the portfolio (e.g., ethereum-mainnet, solana-mainnet).";
+                } else {
+                  let endpoint = `data/wallet/portfolio?chain=${chain}&addresses=${address}`;
+                  if (tokenTypes) {
+                    endpoint += `&tokenTypes=${tokenTypes}`;
+                  }
+                  const tatumResult = await callTatumApi(endpoint, 'v4');
+                  modelResponseContent = tatumResult
+                    ? <PortfolioDisplay address={address} portfolio={tatumResult} />
+                    : `Sorry, I couldn't fetch the portfolio for ${address} on ${chain}.`;
+                }
                 break;
               }
               case "get_transaction_history": {

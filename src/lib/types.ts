@@ -3,6 +3,7 @@ export interface PortfolioItem {
   balance: string;
   usdValue: string;
   chain: string;
+  decimals?: number;
 }
 
 export interface Transaction {
