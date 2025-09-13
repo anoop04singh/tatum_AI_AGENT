@@ -8,9 +8,12 @@ import { showError } from "@/utils/toast";
 import { PortfolioDisplay } from "@/components/PortfolioDisplay";
 import { TransactionHistoryDisplay } from "@/components/TransactionHistoryDisplay";
 import { NftMetadataDisplay } from "@/components/NftMetadataDisplay";
+import { NftPortfolioDisplay } from "@/components/NftPortfolioDisplay";
+import { TransactionSimulationDisplay } from "@/components/TransactionSimulationDisplay";
 import { getTatumSdk } from "@/lib/tatum";
 import { systemInstruction } from "@/lib/data";
 import { Message, PortfolioItem } from "@/lib/types";
+import { TransactionSimulator } from "@tatumio/transaction-simulator";
 
 const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY;
 const tatumApiKey = import.meta.env.VITE_TATUM_API_KEY;
@@ -70,27 +73,36 @@ const Index = () => {
             if (!chain) {
               modelResponseContent = "You need to specify a blockchain network (e.g., ethereum, bitcoin).";
             } else {
-              const tatum = await getTatumSdk(chain);
               modelResponseContent = `I'm not sure how to help with that. You can ask me about wallet portfolios, transaction history, or NFT metadata.`;
 
               switch (action) {
-                case "get_wallet_portfolio": {
+                case "get_native_balance":
+                case "get_fungible_balance":
+                case "get_nft_balance": {
                   const { address } = parameters;
-                  const balanceResponse = await tatum.address.getBalance({ 
-                    addresses: [address],
-                    tokenTypes: ['native', 'fungible'] 
-                  });
-                  console.log("Portfolio Response:", balanceResponse);
+                  const tokenTypes = {
+                    "get_native_balance": ['native'],
+                    "get_fungible_balance": ['fungible'],
+                    "get_nft_balance": ['nft'],
+                  }[action] as ('native' | 'fungible' | 'nft')[];
+                  
+                  const tatum = await getTatumSdk(chain);
+                  const balanceResponse = await tatum.address.getBalance({ addresses: [address], tokenTypes });
+                  console.log(`${action} Response:`, balanceResponse);
 
                   if (balanceResponse.error) throw new Error(balanceResponse.error.message);
-
                   const portfolio: PortfolioItem[] = balanceResponse.data.map(b => ({ ...b, chain }));
-                  
-                  modelResponseContent = <PortfolioDisplay address={address} portfolio={portfolio} />;
+
+                  if (action === 'get_nft_balance') {
+                    modelResponseContent = <NftPortfolioDisplay address={address} nfts={portfolio} />;
+                  } else {
+                    modelResponseContent = <PortfolioDisplay address={address} portfolio={portfolio} />;
+                  }
                   break;
                 }
                 case "get_transaction_history": {
                   const { address } = parameters;
+                  const tatum = await getTatumSdk(chain);
                   const response = await tatum.address.getTransactions({ address, pageSize: 5 });
                   console.log("Transaction History Response:", response);
                   if (response.error) throw new Error(response.error.message);
@@ -99,12 +111,21 @@ const Index = () => {
                 }
                 case "get_nft_metadata": {
                   const { tokenAddress, tokenId } = parameters;
+                  const tatum = await getTatumSdk(chain);
                   const response = await tatum.nft.getNftMetadata({ tokenAddress, tokenId });
                   console.log("NFT Metadata Response:", response);
                   if (response.error) throw new Error(response.error.message);
                   modelResponseContent = response.data 
                     ? <NftMetadataDisplay data={response.data} />
                     : `Sorry, I couldn't fetch metadata for that NFT.`;
+                  break;
+                }
+                case "simulate_erc20_transfer": {
+                  const { from, to, tokenContractAddress, value } = parameters;
+                  const tatum = await getTatumSdk(chain, [TransactionSimulator]);
+                  const response = await tatum.extension(TransactionSimulator).erc20.simulateTransfer({ from, to, tokenContractAddress, value });
+                  console.log("Simulation Response:", response);
+                  modelResponseContent = <TransactionSimulationDisplay data={response} />;
                   break;
                 }
               }

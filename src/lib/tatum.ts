@@ -1,4 +1,4 @@
-import { TatumSDK, Network, Ethereum, Bitcoin, Polygon, Solana, Bsc, Celo, Arbitrum, Tezos } from '@tatumio/tatum';
+import { TatumSDK, Network, Ethereum, Bitcoin, Polygon, Solana, Bsc, Celo, Arbitrum, Tezos, Extension } from '@tatumio/tatum';
 
 const tatumApiKey = import.meta.env.VITE_TATUM_API_KEY;
 
@@ -42,7 +42,7 @@ const networkMap = {
 
 type SupportedChains = keyof typeof networkMap;
 
-export const getTatumSdk = async (chain: SupportedChains) => {
+export const getTatumSdk = async (chain: SupportedChains, extensions?: Extension[]) => {
   const networkConfig = networkMap[chain];
 
   if (!networkConfig) {
@@ -54,6 +54,7 @@ export const getTatumSdk = async (chain: SupportedChains) => {
     apiKey: {
       v4: tatumApiKey,
     },
+    configureExtensions: extensions,
   });
 
   return tatum;

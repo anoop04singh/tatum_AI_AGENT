@@ -7,6 +7,12 @@ export interface PortfolioItem {
   tokenAddress?: string;
   tokenId?: string;
   chain: string;
+  metadata?: {
+    name: string;
+    description: string;
+    image: string;
+    [metadataKey: string]: unknown;
+  };
 }
 
 export interface Transaction {
@@ -36,4 +42,18 @@ export interface NftMetadata {
     image: string;
     [metadataKey: string]: unknown;
   };
+}
+
+export interface SimulationResponse {
+  status: 'success' | 'error';
+  transactionDetails: {
+    from: string;
+    to: string;
+    tokenContractAddress: string;
+    data: string;
+    gasLimit: number;
+    gasPrice: number;
+  };
+  balanceChanges: Record<string, { from: number; to: number }>;
+  tokenTransfers: Record<string, any>;
 }

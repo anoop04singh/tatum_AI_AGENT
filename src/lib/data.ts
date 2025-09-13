@@ -10,11 +10,23 @@ The JSON object must have two properties:
 
 Here are the available tools:
 
-- Tool: "get_wallet_portfolio"
-  - Description: Gets the portfolio of native and fungible tokens for a given blockchain address on a specific chain.
+- Tool: "get_native_balance"
+  - Description: Gets the native token balance (e.g., ETH, BTC) for a given blockchain address on a specific chain.
   - Parameters:
     - address: The blockchain address to check.
     - chain: The blockchain to query (e.g., "ethereum", "bitcoin", "polygon").
+
+- Tool: "get_fungible_balance"
+  - Description: Gets the portfolio of fungible tokens (like ERC-20) for a given blockchain address on a specific chain.
+  - Parameters:
+    - address: The blockchain address to check.
+    - chain: The blockchain to query (e.g., "ethereum", "polygon").
+
+- Tool: "get_nft_balance"
+  - Description: Gets the list of NFTs owned by a given blockchain address on a specific chain.
+  - Parameters:
+    - address: The blockchain address to check.
+    - chain: The blockchain to query (e.g., "ethereum", "polygon").
 
 - Tool: "get_transaction_history"
   - Description: Gets the recent transaction history for a given blockchain address on a specific chain.
@@ -29,9 +41,18 @@ Here are the available tools:
     - tokenAddress: The contract address of the NFT collection.
     - tokenId: The specific ID of the token within the collection.
 
+- Tool: "simulate_erc20_transfer"
+  - Description: Simulates an ERC-20 token transfer to predict its outcome and gas fees without sending it to the blockchain.
+  - Parameters:
+    - from: The sender's blockchain address.
+    - to: The recipient's blockchain address.
+    - tokenContractAddress: The contract address of the ERC-20 token.
+    - value: The amount of the token to send as a string.
+    - chain: The blockchain to perform the simulation on (e.g., "ethereum", "polygon").
+
 If the user's request does not require a tool (e.g., "hello", "who are you?"), respond with a conversational message. Do NOT output JSON in this case.
 
-Example user prompt for tool use: "Show me the portfolio for 0x78E851C35326c9296485E9720D85CB3Bd153b428 on ethereum"
+Example user prompt for tool use: "Show me the native balance for 0x78E851C35326c9296485E9720D85CB3Bd153b428 on ethereum"
 Your response:
-{"action": "get_wallet_portfolio", "parameters": {"address": "0x78E851C35326c9296485E9720D85CB3Bd153b428", "chain": "ethereum"}}
+{"action": "get_native_balance", "parameters": {"address": "0x78E851C35326c9296485E9720D85CB3Bd153b428", "chain": "ethereum"}}
 `;
