@@ -110,7 +110,11 @@ const Index = () => {
             modelResponseContent = responseText;
         }
       } catch (e) {
-        modelResponseContent = responseText;
+        if (e instanceof Error && e.message.includes("Unsupported or unrecognized chain")) {
+          modelResponseContent = `Sorry, I don't recognize the blockchain "${(e.message.split('"')[1] || 'that')}". Please try a different one.`;
+        } else {
+          modelResponseContent = responseText;
+        }
       }
 
       setMessages((prev) => [...prev, { role: "model", content: modelResponseContent }]);
