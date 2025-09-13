@@ -8,19 +8,32 @@ interface PortfolioDisplayProps {
 }
 
 const formatBalance = (balance: string, decimals?: number) => {
-  if (typeof decimals !== 'number') {
+  // Native token balances from the API are often decimal strings (e.g., "0.123"),
+  // which cannot be converted to BigInt. We check for a decimal point to handle these.
+  if (balance.includes('.')) {
     return parseFloat(balance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 });
   }
-  try {
-    const balanceBigInt = BigInt(balance);
-    const divisor = BigInt(10) ** BigInt(decimals);
-    const formatted = Number(balanceBigInt * 1000000n / divisor) / 1000000;
-    return formatted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 });
-  } catch (error) {
-    console.error("Error formatting balance:", error);
-    return parseFloat(balance).toLocaleString();
+
+  // For fungible tokens, the balance is a large integer string (smallest unit).
+  // We use the provided decimals to format it correctly.
+  if (typeof decimals === 'number' && decimals > 0) {
+    try {
+      const balanceBigInt = BigInt(balance);
+      const divisor = BigInt(10) ** BigInt(decimals);
+      // Use precise multiplication to preserve some decimal places without floating point errors
+      const formatted = Number(balanceBigInt * 1000000n / divisor) / 1000000;
+      return formatted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+    } catch (error) {
+      console.error("Error formatting balance:", error);
+      // Fallback if BigInt conversion fails for an unexpected reason.
+      return parseFloat(balance).toLocaleString();
+    }
   }
+
+  // Fallback for integers without decimals or other cases.
+  return parseFloat(balance).toLocaleString();
 };
+
 
 export const PortfolioDisplay = ({ address, portfolio }: PortfolioDisplayProps) => {
   if (!portfolio || portfolio.length === 0) {
