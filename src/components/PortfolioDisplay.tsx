@@ -9,8 +9,7 @@ interface PortfolioDisplayProps {
 
 const formatBalance = (balance: string, decimals?: number) => {
   if (typeof decimals !== 'number') {
-    // Fallback for native assets or if decimals are not provided
-    return parseFloat(balance).toFixed(6);
+    return parseFloat(balance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 });
   }
   try {
     const balanceBigInt = BigInt(balance);
@@ -19,7 +18,7 @@ const formatBalance = (balance: string, decimals?: number) => {
     return formatted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 });
   } catch (error) {
     console.error("Error formatting balance:", error);
-    return "0.00";
+    return parseFloat(balance).toLocaleString();
   }
 };
 
@@ -36,7 +35,7 @@ export const PortfolioDisplay = ({ address, portfolio }: PortfolioDisplayProps) 
     <Card className="max-w-xl bg-secondary border-none shadow-none">
       <CardHeader>
         <CardTitle className="text-base font-medium">
-          Portfolio for <span className="font-bold text-primary">{address}</span>
+          Portfolio for <span className="font-bold text-primary truncate w-40 inline-block align-middle">{address}</span>
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -44,11 +43,10 @@ export const PortfolioDisplay = ({ address, portfolio }: PortfolioDisplayProps) 
           {portfolio.map((item, index) => (
             <div key={index} className="flex justify-between items-center p-3 bg-background rounded-lg">
               <div>
-                <p className="font-semibold">{item.symbol}</p>
+                <p className="font-semibold">{item.asset || item.tokenAddress}</p>
                 <p className="text-sm text-muted-foreground">{formatBalance(item.balance, item.decimals)}</p>
               </div>
               <div className="text-right">
-                <p className="font-semibold">${parseFloat(item.usdValue).toFixed(2)}</p>
                 <Badge variant="outline" className="mt-1">{item.chain.toUpperCase()}</Badge>
               </div>
             </div>

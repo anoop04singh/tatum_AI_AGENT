@@ -17,17 +17,6 @@ export const TransactionHistoryDisplay = ({ address, transactions, chain }: Tran
     );
   }
 
-  const getFromTo = (tx: Transaction) => {
-    if (tx.transactionSubtype === 'outgoing') {
-      return { from: tx.address, to: tx.counterAddress };
-    }
-    if (tx.transactionSubtype === 'incoming') {
-      return { from: tx.counterAddress, to: tx.address };
-    }
-    // Fallback for zero-transfer or other types
-    return { from: tx.address, to: tx.counterAddress };
-  };
-
   return (
     <Card className="max-w-xl bg-secondary border-none shadow-none">
       <CardHeader>
@@ -37,20 +26,18 @@ export const TransactionHistoryDisplay = ({ address, transactions, chain }: Tran
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
-          {transactions.slice(0, 5).map((tx) => {
-            const { from, to } = getFromTo(tx);
-            return (
-              <div key={tx.hash} className="p-3 bg-background rounded-lg text-xs break-all">
-                <div className="flex justify-between items-center">
-                  <p className="font-semibold truncate w-48" title={tx.hash}>Hash: {tx.hash}</p>
-                  <Badge variant="outline">{tx.transactionSubtype.toUpperCase()}</Badge>
-                </div>
-                <p className="mt-1">From: <span className="font-mono">{from || 'N/A'}</span></p>
-                <p>To: <span className="font-mono">{to || 'N/A'}</span></p>
-                <p>Amount: <span className="font-semibold">{tx.amount}</span> <span className="text-muted-foreground">{tx.transactionType}</span></p>
+          {transactions.slice(0, 5).map((tx) => (
+            <div key={tx.hash} className="p-3 bg-background rounded-lg text-xs break-all">
+              <div className="flex justify-between items-center">
+                <p className="font-semibold truncate w-48" title={tx.hash}>Hash: {tx.hash}</p>
+                <Badge variant={tx.transactionType === 'incoming' ? 'default' : 'secondary'}>{tx.transactionType.toUpperCase()}</Badge>
               </div>
-            );
-          })}
+              <p className="mt-1">From: <span className="font-mono">{tx.transactionType === 'incoming' ? tx.counterAddress : tx.address}</span></p>
+              <p>To: <span className="font-mono">{tx.transactionType === 'incoming' ? tx.address : tx.counterAddress}</span></p>
+              <p>Amount: <span className="font-semibold">{tx.amount}</span></p>
+              <p className="text-muted-foreground">Block: {tx.blockNumber}</p>
+            </div>
+          ))}
         </div>
       </CardContent>
     </Card>
