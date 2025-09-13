@@ -1,4 +1,3 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SimulationResponse } from "@/lib/types";
 import { ArrowRight } from "lucide-react";
@@ -24,15 +23,15 @@ export const TransactionSimulationDisplay = ({ data }: TransactionSimulationDisp
   };
 
   return (
-    <Card className="max-w-xl bg-secondary border-none shadow-none">
-      <CardHeader>
-        <div className="flex justify-between items-center">
-          <CardTitle className="text-base font-medium">Transaction Simulation</CardTitle>
-          <Badge variant={status === 'success' ? 'default' : 'destructive'}>{status.toUpperCase()}</Badge>
+    <div className="w-[500px] space-y-4">
+      <div className="flex justify-between items-start">
+        <div>
+          <h3 className="text-base font-semibold">Transaction Simulation</h3>
+          <p className="text-sm text-muted-foreground">Predicted outcome of the transaction</p>
         </div>
-        <CardDescription>Predicted outcome of the transaction</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4 text-sm">
+        <Badge variant={status === 'success' ? 'default' : 'destructive'}>{status.toUpperCase()}</Badge>
+      </div>
+      <div className="space-y-4 text-sm">
         <div className="p-3 bg-background rounded-lg space-y-1 text-xs break-all">
           <p><strong>From:</strong> {transactionDetails.from}</p>
           <p><strong>To:</strong> {transactionDetails.to}</p>
@@ -61,7 +60,7 @@ export const TransactionSimulationDisplay = ({ data }: TransactionSimulationDisp
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };

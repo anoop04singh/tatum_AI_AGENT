@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Header } from "@/components/Header";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Send, AlertTriangle } from "lucide-react";
+import { Send, AlertTriangle, Loader2 } from "lucide-react";
 import { GoogleGenerativeAI, ChatSession } from "@google/generative-ai";
 import { showError } from "@/utils/toast";
 import { PortfolioDisplay } from "@/components/PortfolioDisplay";
@@ -45,7 +45,7 @@ const Index = () => {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, isLoading]);
 
   const handleSubmit = async () => {
     if (!prompt.trim() || !chat) return;
@@ -178,11 +178,11 @@ const Index = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-secondary">
+    <div className="flex flex-col h-screen bg-background">
       <Header />
       <main className="flex-1 flex flex-col items-center p-4 overflow-hidden">
-        <div className="w-full max-w-3xl flex-1 flex flex-col bg-background rounded-lg shadow-sm">
-          <div className="flex-1 p-4 overflow-y-auto space-y-6">
+        <div className="w-full max-w-5xl flex-1 flex flex-col bg-background rounded-lg border shadow-sm">
+          <div className="flex-1 p-6 overflow-y-auto space-y-8">
             {messages.length === 0 ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center h-full">
                  {apiKeysMissing ? (
@@ -200,16 +200,39 @@ const Index = () => {
               </div>
             ) : (
               messages.map((msg, index) => (
-                <div key={index} className={`flex items-start gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-xl p-3 rounded-lg ${msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
-                    {typeof msg.content === 'string' ? <p className="text-sm leading-relaxed">{msg.content}</p> : msg.content}
+                <div
+                  key={index}
+                  className={`flex items-start gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500 ${
+                    msg.role === "user" ? "justify-end" : "justify-start"
+                  }`}
+                >
+                  <div
+                    className={`max-w-2xl rounded-lg px-4 py-3 shadow-sm ${
+                      msg.role === "user"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-secondary"
+                    }`}
+                  >
+                    {typeof msg.content === "string" ? (
+                      <p className="text-sm leading-relaxed">{msg.content}</p>
+                    ) : (
+                      msg.content
+                    )}
                   </div>
                 </div>
               ))
             )}
+            {isLoading && (
+              <div className="flex items-start gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div className="bg-secondary rounded-lg px-4 py-3 shadow-sm flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground">Thinking...</p>
+                </div>
+              </div>
+            )}
             <div ref={messagesEndRef} />
           </div>
-          <div className="p-4 border-t">
+          <div className="p-4 border-t bg-background">
             <div className="relative">
               <Input
                 value={prompt}
