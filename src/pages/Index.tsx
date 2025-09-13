@@ -8,6 +8,8 @@ import { showError } from "@/utils/toast";
 import { PortfolioDisplay } from "@/components/PortfolioDisplay";
 import { TransactionHistoryDisplay } from "@/components/TransactionHistoryDisplay";
 import { ExchangeRateDisplay } from "@/components/ExchangeRateDisplay";
+import { NftDisplay } from "@/components/NftDisplay";
+import { NftMetadataDisplay } from "@/components/NftMetadataDisplay";
 import { systemInstruction } from "@/lib/data";
 import { Message } from "@/lib/types";
 
@@ -40,10 +42,10 @@ const Index = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const callTatumApi = async (endpoint: string) => {
+  const callTatumApi = async (endpoint: string, version: 'v3' | 'v4' = 'v3') => {
     if (!tatumApiKey) return null;
     try {
-      const response = await fetch(`https://api.tatum.io/v3/${endpoint}`, {
+      const response = await fetch(`https://api.tatum.io/${version}/${endpoint}`, {
         headers: { "x-api-key": tatumApiKey },
       });
       if (!response.ok) {
@@ -74,7 +76,6 @@ const Index = () => {
       let modelResponseContent: string | React.ReactNode;
 
       try {
-        // Attempt to parse as JSON for tool call
         const cleanedResponseText = responseText.replace(/```json|```/g, "").trim();
         const parsedResponse = JSON.parse(cleanedResponseText);
         
@@ -84,15 +85,6 @@ const Index = () => {
             modelResponseContent = "I'm not sure how to help with that. You can ask me about wallet portfolios, transaction history, or exchange rates.";
 
             switch (action) {
-              case "check_malicious_address": {
-                const tatumResult = await callTatumApi(`security/address/${parameters.address}`);
-                modelResponseContent = tatumResult
-                  ? tatumResult.status === 'malicious'
-                    ? `The address ${parameters.address} is identified as malicious. Sources: ${tatumResult.sources.join(", ")}.`
-                    : `The address ${parameters.address} appears to be safe.`
-                  : `Sorry, I couldn't verify the address ${parameters.address}.`;
-                break;
-              }
               case "get_wallet_portfolio": {
                 const tatumResult = await callTatumApi(`portfolio/address/${parameters.address}`);
                 modelResponseContent = tatumResult?.assets
@@ -118,13 +110,31 @@ const Index = () => {
                   : `Sorry, I couldn't get the exchange rate for ${parameters.currency}/${parameters.basePair}.`;
                 break;
               }
+              case "get_wallet_nfts": {
+                const { address, chain } = parameters;
+                if (!chain) {
+                  modelResponseContent = "Please specify a blockchain to check for NFTs (e.g., Ethereum, Polygon).";
+                } else {
+                  const tatumResult = await callTatumApi(`data/balances?chain=${chain}&addresses=${address}&tokenTypes=nft`, 'v4');
+                  modelResponseContent = tatumResult
+                    ? <NftDisplay address={address} nfts={tatumResult} chain={chain} />
+                    : `Sorry, I couldn't fetch NFTs for ${address} on ${chain}.`;
+                }
+                break;
+              }
+              case "get_nft_metadata": {
+                const { chain, tokenAddress, tokenId } = parameters;
+                const tatumResult = await callTatumApi(`data/nfts/${chain}/${tokenAddress}/tokens/${tokenId}`, 'v4');
+                modelResponseContent = tatumResult
+                  ? <NftMetadataDisplay data={tatumResult} chain={chain} />
+                  : `Sorry, I couldn't fetch metadata for that NFT.`;
+                break;
+              }
             }
         } else {
-            // If JSON is not a tool call, treat as conversational
             modelResponseContent = responseText;
         }
       } catch (e) {
-        // If parsing fails, it's a conversational response
         modelResponseContent = responseText;
       }
 

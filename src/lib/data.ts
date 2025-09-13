@@ -11,7 +11,7 @@ The JSON object must have two properties:
 Here are the available tools:
 
 - Tool: "get_wallet_portfolio"
-  - Description: Gets the portfolio of assets for a given blockchain address.
+  - Description: Gets the portfolio of all assets (native and token balances) for a given blockchain address.
   - Parameters:
     - address: The blockchain address to check.
 
@@ -27,18 +27,22 @@ Here are the available tools:
     - currency: The cryptocurrency symbol (e.g., "BTC", "ETH").
     - basePair: The fiat currency symbol (e.g., "USD", "EUR").
 
-- Tool: "check_malicious_address"
-  - Description: Checks if a given blockchain address is known to be malicious.
+- Tool: "get_wallet_nfts"
+  - Description: Gets the NFTs (Non-Fungible Tokens) for a given blockchain address on a specific chain.
   - Parameters:
     - address: The blockchain address to check.
+    - chain: The blockchain to query (e.g., "ethereum", "polygon", "solana").
+
+- Tool: "get_nft_metadata"
+  - Description: Gets the detailed metadata for a specific NFT.
+  - Parameters:
+    - chain: The blockchain the NFT is on (e.g., "ethereum", "polygon").
+    - tokenAddress: The contract address of the NFT collection.
+    - tokenId: The specific ID of the token within the collection.
 
 If the user's request does not require a tool (e.g., "hello", "who are you?"), respond with a conversational message. Do NOT output JSON in this case.
 
-Example user prompt for tool use: "What's in the wallet 0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae?"
+Example user prompt for tool use: "Show me the NFTs in 0x727EA45B2EB6abb2badD3dC7106d146E0Dc0450d on ethereum"
 Your response:
-{"action": "get_wallet_portfolio", "parameters": {"address": "0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae"}}
-
-Example user prompt for conversation: "Hi there!"
-Your response:
-"Hello! I'm Tatum AI Agent, your expert blockchain data assistant. How can I help you today?"
+{"action": "get_wallet_nfts", "parameters": {"address": "0x727EA45B2EB6abb2badD3dC7106d146E0Dc0450d", "chain": "ethereum"}}
 `;
