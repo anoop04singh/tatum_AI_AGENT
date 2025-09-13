@@ -41,6 +41,14 @@ Here are the available tools:
     - tokenAddress: The contract address of the NFT collection.
     - tokenId: The specific ID of the token within the collection.
 
+- Tool: "simulate_native_transfer"
+  - Description: Simulates a native token transfer (e.g. ETH, MATIC) to predict its outcome and gas fees.
+  - Parameters:
+    - from: The sender's blockchain address.
+    - to: The recipient's blockchain address.
+    - value: The amount of the native token to send as a string (e.g., "0.1").
+    - chain: The blockchain to perform the simulation on (e.g., "ethereum", "polygon").
+
 - Tool: "simulate_erc20_transfer"
   - Description: Simulates an ERC-20 token transfer to predict its outcome and gas fees without sending it to the blockchain.
   - Parameters:

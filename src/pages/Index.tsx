@@ -127,11 +127,24 @@ const Index = () => {
                   : `Sorry, I couldn't fetch metadata for that NFT.`;
                 break;
               }
+              case "simulate_native_transfer": {
+                const { from, to, value } = parameters;
+                const tatum = await getTatumSdk(chain, [TransactionSimulator]);
+                // Convert the value from a string like "0.1" to a string in wei
+                const [integer, fraction = ''] = value.split('.');
+                const paddedFraction = fraction.padEnd(18, '0').slice(0, 18);
+                const valueInWei = BigInt(integer + paddedFraction).toString();
+                
+                const response = await tatum.extension(TransactionSimulator).native.simulateTransfer({ from, to, value: valueInWei });
+                console.log("Native Simulation Response:", response);
+                modelResponseContent = <TransactionSimulationDisplay data={response} />;
+                break;
+              }
               case "simulate_erc20_transfer": {
                 const { from, to, tokenContractAddress, value } = parameters;
                 const tatum = await getTatumSdk(chain, [TransactionSimulator]);
                 const response = await tatum.extension(TransactionSimulator).erc20.simulateTransfer({ from, to, tokenContractAddress, value });
-                console.log("Simulation Response:", response);
+                console.log("ERC-20 Simulation Response:", response);
                 modelResponseContent = <TransactionSimulationDisplay data={response} />;
                 break;
               }
