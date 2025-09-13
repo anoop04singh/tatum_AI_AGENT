@@ -13,6 +13,7 @@ import { systemInstruction } from "@/lib/data";
 import { Message, PortfolioItem } from "@/lib/types";
 
 const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY;
+const tatumApiKey = import.meta.env.VITE_TATUM_API_KEY;
 
 const Index = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -23,9 +24,12 @@ const Index = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!geminiApiKey) {
+    if (!geminiApiKey || !tatumApiKey) {
       setApiKeysMissing(true);
-      showError("Gemini API key is missing. Please set it in your .env file.");
+      const missingKeys = [];
+      if (!geminiApiKey) missingKeys.push("Gemini");
+      if (!tatumApiKey) missingKeys.push("Tatum");
+      showError(`${missingKeys.join(" and ")} API key(s) are missing. Please set them in your .env file.`);
     } else {
       const genAI = new GoogleGenerativeAI(geminiApiKey);
       const model = genAI.getGenerativeModel({
@@ -135,7 +139,7 @@ const Index = () => {
                   <div className="text-center text-destructive">
                     <AlertTriangle className="mx-auto h-12 w-12" />
                     <h2 className="mt-4 text-2xl font-bold">Configuration Error</h2>
-                    <p className="mt-2">Your Gemini API key is not configured. Please create a `.env` file and add your API key.</p>
+                    <p className="mt-2">Your Gemini and/or Tatum API key is not configured. Please create a `.env` file and add your API keys.</p>
                   </div>
                 ) : (
                   <>
