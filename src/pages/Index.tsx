@@ -77,6 +77,7 @@ const Index = () => {
                 case "get_wallet_portfolio": {
                   const { address } = parameters;
                   const balanceResponse = await tatum.address.getBalance({ addresses: [address] });
+                  console.log("Portfolio Response:", balanceResponse);
 
                   if (balanceResponse.error) throw new Error(balanceResponse.error.message);
 
@@ -88,6 +89,7 @@ const Index = () => {
                 case "get_transaction_history": {
                   const { address } = parameters;
                   const response = await tatum.address.getTransactions({ address, pageSize: 5 });
+                  console.log("Transaction History Response:", response);
                   if (response.error) throw new Error(response.error.message);
                   modelResponseContent = <TransactionHistoryDisplay address={address} transactions={response.data} chain={chain} />;
                   break;
@@ -95,6 +97,7 @@ const Index = () => {
                 case "get_nft_metadata": {
                   const { tokenAddress, tokenId } = parameters;
                   const response = await tatum.nft.getNftMetadata({ tokenAddress, tokenId });
+                  console.log("NFT Metadata Response:", response);
                   if (response.error) throw new Error(response.error.message);
                   modelResponseContent = response.data 
                     ? <NftMetadataDisplay data={response.data} />
