@@ -11,6 +11,7 @@ import { NftMetadataDisplay } from "@/components/NftMetadataDisplay";
 import { NftPortfolioDisplay } from "@/components/NftPortfolioDisplay";
 import { TransactionSimulationDisplay } from "@/components/TransactionSimulationDisplay";
 import { SuggestionChips } from "@/components/SuggestionChips";
+import { WelcomeSuggestions } from "@/components/WelcomeSuggestions";
 import { getTatumSdk } from "@/lib/tatum";
 import { systemInstruction } from "@/lib/data";
 import { Message, PortfolioItem } from "@/lib/types";
@@ -80,6 +81,7 @@ const Index = () => {
             };
             setMessages(prev => [...prev, modelMessage]);
             setPendingPrompt(promptToAI);
+            setIsLoading(false); // Fix: Ensure loading is stopped
             return;
           }
           
@@ -183,6 +185,11 @@ const Index = () => {
     await executeAICall(newPrompt);
   };
 
+  const handleWelcomeSuggestionClick = async (suggestion: string) => {
+    setMessages([{ role: "user", content: suggestion }]);
+    await executeAICall(suggestion);
+  };
+
   const lastMessage = messages[messages.length - 1];
 
   return (
@@ -200,10 +207,7 @@ const Index = () => {
                     <p className="mt-2">Your Gemini and/or Tatum API key is not configured. Please create a `.env` file and add your API keys.</p>
                   </div>
                 ) : (
-                  <>
-                    <h2 className="text-2xl font-bold text-foreground">Ask me anything about blockchain data</h2>
-                    <p className="text-muted-foreground mt-2">For example: "What's the portfolio of 0x... on ethereum?"</p>
-                  </>
+                  <WelcomeSuggestions onSuggestionClick={handleWelcomeSuggestionClick} />
                 )}
               </div>
             ) : (
@@ -239,7 +243,7 @@ const Index = () => {
               </div>
             )}
             {lastMessage?.role === 'model' && lastMessage.suggestions && !isLoading && (
-              <div className="flex justify-start pl-12">
+              <div className="flex justify-start">
                 <SuggestionChips
                   suggestions={lastMessage.suggestions}
                   onSuggestionClick={handleSuggestionClick}
