@@ -86,7 +86,7 @@ const Index = () => {
 
             switch (action) {
               case "get_wallet_portfolio": {
-                const tatumResult = await callTatumApi(`portfolio/address/${parameters.address}`);
+                const tatumResult = await callTatumApi(`data/portfolio/address/${parameters.address}`, 'v4');
                 modelResponseContent = tatumResult?.assets
                   ? <PortfolioDisplay address={parameters.address} portfolio={tatumResult.assets} />
                   : `Sorry, I couldn't fetch the portfolio for ${parameters.address}.`;
