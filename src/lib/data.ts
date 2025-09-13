@@ -11,11 +11,11 @@ The JSON object must have two properties:
 Here are the available tools:
 
 - Tool: "get_wallet_portfolio"
-  - Description: Gets the portfolio of all assets (native, fungible tokens, NFTs) for a given blockchain address on a specific chain.
+  - Description: Gets the portfolio of native and fungible tokens for a given blockchain address on a specific chain.
   - Parameters:
     - address: The blockchain address to check.
     - chain: The blockchain to query (e.g., "ethereum-mainnet", "solana-mainnet", "polygon-mainnet").
-    - tokenTypes: (Optional) Comma-separated list of token types to filter by (e.g., "native,fungible").
+    - tokenTypes: (Optional) Comma-separated list of token types to filter by. Defaults to "native,fungible". Valid values are "native", "fungible".
 
 - Tool: "get_transaction_history"
   - Description: Gets the recent transaction history for a given blockchain address on a specific chain.
@@ -31,7 +31,7 @@ Here are the available tools:
     - basePair: The fiat currency symbol (e.g., "USD", "EUR").
 
 - Tool: "get_wallet_nfts"
-  - Description: Gets the NFTs (Non-Fungible Tokens) for a given blockchain address on a specific chain.
+  - Description: Gets the NFTs (Non-Fungible Tokens) and Multi-Tokens for a given blockchain address on a specific chain.
   - Parameters:
     - address: The blockchain address to check.
     - chain: The blockchain to query (e.g., "ethereum", "polygon").

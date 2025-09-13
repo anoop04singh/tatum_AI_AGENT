@@ -90,10 +90,8 @@ const Index = () => {
                 if (!chain) {
                   modelResponseContent = "Please specify a blockchain to check for the portfolio (e.g., ethereum-mainnet, solana-mainnet).";
                 } else {
-                  let endpoint = `data/wallet/portfolio?chain=${chain}&addresses=${address}`;
-                  if (tokenTypes) {
-                    endpoint += `&tokenTypes=${tokenTypes}`;
-                  }
+                  const types = tokenTypes || 'native,fungible';
+                  const endpoint = `data/wallet/portfolio?chain=${chain}&addresses=${address}&tokenTypes=${types}`;
                   const tatumResult = await callTatumApi(endpoint, 'v4');
                   modelResponseContent = tatumResult
                     ? <PortfolioDisplay address={address} portfolio={tatumResult} />
