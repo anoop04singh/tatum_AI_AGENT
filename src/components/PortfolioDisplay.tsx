@@ -47,7 +47,7 @@ export const PortfolioDisplay = ({ address, portfolio }: PortfolioDisplayProps) 
                 <p className="text-sm text-muted-foreground">{formatBalance(item.balance, item.decimals)}</p>
               </div>
               <div className="text-right">
-                <Badge variant="outline" className="mt-1">{item.chain.toUpperCase()}</Badge>
+                <Badge variant="outline" className="mt-1">{item.type.toUpperCase()}</Badge>
               </div>
             </div>
           ))}

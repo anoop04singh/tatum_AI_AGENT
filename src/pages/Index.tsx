@@ -76,18 +76,11 @@ const Index = () => {
               switch (action) {
                 case "get_wallet_portfolio": {
                   const { address } = parameters;
-                  const [nativeBalance, tokenBalance] = await Promise.all([
-                    tatum.address.getBalance({ addresses: [address] }),
-                    tatum.token.getBalance({ addresses: [address] })
-                  ]);
+                  const balanceResponse = await tatum.address.getBalance({ addresses: [address] });
 
-                  if (nativeBalance.error) throw new Error(nativeBalance.error.message);
-                  if (tokenBalance.error) throw new Error(tokenBalance.error.message);
+                  if (balanceResponse.error) throw new Error(balanceResponse.error.message);
 
-                  const portfolio: PortfolioItem[] = [
-                    ...nativeBalance.data.map(b => ({ ...b, type: 'native' as const, chain })),
-                    ...tokenBalance.data.map(b => ({ ...b, type: 'fungible' as const, chain }))
-                  ];
+                  const portfolio: PortfolioItem[] = balanceResponse.data.map(b => ({ ...b, chain }));
                   
                   modelResponseContent = <PortfolioDisplay address={address} portfolio={portfolio} />;
                   break;

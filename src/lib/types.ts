@@ -1,9 +1,11 @@
 export interface PortfolioItem {
+  address: string;
   asset?: string;
-  tokenAddress?: string;
-  balance: string;
-  type: 'native' | 'fungible';
   decimals?: number;
+  balance: string;
+  type: 'native' | 'fungible' | 'nft' | 'multitoken';
+  tokenAddress?: string;
+  tokenId?: string;
   chain: string;
 }
 
