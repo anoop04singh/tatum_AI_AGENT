@@ -134,10 +134,15 @@ const Index = () => {
             modelResponseContent = responseText;
         }
       } catch (e) {
-        if (e instanceof Error && e.message.includes("Unsupported or unrecognized chain")) {
-          modelResponseContent = `Sorry, I don't recognize the blockchain "${(e.message.split('"')[1] || 'that')}". Please try a different one.`;
+        console.error("Error processing AI action:", e);
+        if (e instanceof Error) {
+            if (e.message.includes("Unsupported or unrecognized chain")) {
+                modelResponseContent = `Sorry, I don't recognize the blockchain "${(e.message.split('"')[1] || 'that')}". Please try a different one.`;
+            } else {
+                modelResponseContent = `Sorry, I couldn't complete that request. The simulation failed with the following error: ${e.message}`;
+            }
         } else {
-          modelResponseContent = responseText;
+            modelResponseContent = responseText;
         }
       }
 
