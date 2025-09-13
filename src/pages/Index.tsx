@@ -76,7 +76,10 @@ const Index = () => {
               switch (action) {
                 case "get_wallet_portfolio": {
                   const { address } = parameters;
-                  const balanceResponse = await tatum.address.getBalance({ addresses: [address] });
+                  const balanceResponse = await tatum.address.getBalance({ 
+                    addresses: [address],
+                    tokenTypes: ['native', 'fungible'] 
+                  });
                   console.log("Portfolio Response:", balanceResponse);
 
                   if (balanceResponse.error) throw new Error(balanceResponse.error.message);
