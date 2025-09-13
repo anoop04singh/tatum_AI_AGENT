@@ -7,10 +7,12 @@ export interface PortfolioItem {
 
 export interface Transaction {
   hash: string;
-  to: string;
-  from: string;
-  value: string;
+  address: string;
+  counterAddress: string;
+  amount: string;
+  transactionSubtype: 'incoming' | 'outgoing' | 'zero-transfer';
   chain: string;
+  transactionType: 'native' | 'fungible' | 'nft' | 'multitoken';
 }
 
 export type Message = {

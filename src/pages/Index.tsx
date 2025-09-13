@@ -93,21 +93,27 @@ const Index = () => {
                 break;
               }
               case "get_transaction_history": {
-                if (!parameters.chain) {
-                  modelResponseContent = "Please specify a blockchain to check for transactions (e.g., Ethereum, Bitcoin, Solana).";
+                const { address, chain, transactionTypes } = parameters;
+                if (!chain) {
+                  modelResponseContent = "Please specify a blockchain to check for transactions (e.g., Ethereum, Solana).";
                 } else {
-                  const tatumResult = await callTatumApi(`${parameters.chain}/account/transaction/${parameters.address}?pageSize=5`);
-                  modelResponseContent = tatumResult
-                    ? <TransactionHistoryDisplay address={parameters.address} transactions={tatumResult} chain={parameters.chain} />
-                    : `Sorry, I couldn't fetch transactions for ${parameters.address} on ${parameters.chain}.`;
+                  let endpoint = `data/transaction/history?chain=${chain}&addresses=${address}&sort=DESC&pageSize=5`;
+                  if (transactionTypes) {
+                    endpoint += `&transactionTypes=${transactionTypes}`;
+                  }
+                  const tatumResult = await callTatumApi(endpoint, 'v4');
+                  modelResponseContent = tatumResult?.result
+                    ? <TransactionHistoryDisplay address={address} transactions={tatumResult.result} chain={chain} />
+                    : `Sorry, I couldn't fetch transactions for ${address} on ${chain}.`;
                 }
                 break;
               }
               case "get_exchange_rate": {
-                const tatumResult = await callTatumApi(`tatum/rate/${parameters.currency}?basePair=${parameters.basePair}`);
+                const { symbol, basePair } = parameters;
+                const tatumResult = await callTatumApi(`data/rate/symbol?symbol=${symbol}&basePair=${basePair}`, 'v4');
                 modelResponseContent = tatumResult?.value
-                  ? <ExchangeRateDisplay currency={parameters.currency} basePair={parameters.basePair} rate={tatumResult.value} />
-                  : `Sorry, I couldn't get the exchange rate for ${parameters.currency}/${parameters.basePair}.`;
+                  ? <ExchangeRateDisplay symbol={symbol} basePair={basePair} rate={tatumResult.value} />
+                  : `Sorry, I couldn't get the exchange rate for ${symbol}/${basePair}.`;
                 break;
               }
               case "get_wallet_nfts": {
@@ -115,7 +121,7 @@ const Index = () => {
                 if (!chain) {
                   modelResponseContent = "Please specify a blockchain to check for NFTs (e.g., Ethereum, Polygon).";
                 } else {
-                  const tatumResult = await callTatumApi(`data/balances?chain=${chain}&addresses=${address}&tokenTypes=nft`, 'v4');
+                  const tatumResult = await callTatumApi(`data/balances?chain=${chain}&addresses=${address}&tokenTypes=nft,multitoken`, 'v4');
                   modelResponseContent = tatumResult
                     ? <NftDisplay address={address} nfts={tatumResult} chain={chain} />
                     : `Sorry, I couldn't fetch NFTs for ${address} on ${chain}.`;
@@ -128,6 +134,20 @@ const Index = () => {
                 modelResponseContent = tatumResult
                   ? <NftMetadataDisplay data={tatumResult} chain={chain} />
                   : `Sorry, I couldn't fetch metadata for that NFT.`;
+                break;
+              }
+              case "check_malicious_address": {
+                const { address } = parameters;
+                const tatumResult = await callTatumApi(`security/address/${address}`);
+                if (tatumResult) {
+                  if (tatumResult.status === 'malicious') {
+                    modelResponseContent = `Warning: The address ${address} is identified as malicious. It is associated with: ${tatumResult.sources.join(", ")}.`;
+                  } else {
+                    modelResponseContent = `The address ${address} appears to be safe according to our checks.`;
+                  }
+                } else {
+                  modelResponseContent = `Sorry, I couldn't verify the address ${address}.`;
+                }
                 break;
               }
             }

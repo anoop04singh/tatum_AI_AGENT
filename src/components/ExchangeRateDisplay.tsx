@@ -1,12 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface ExchangeRateDisplayProps {
-  currency: string;
+  symbol: string;
   basePair: string;
   rate: string;
 }
 
-export const ExchangeRateDisplay = ({ currency, basePair, rate }: ExchangeRateDisplayProps) => {
+export const ExchangeRateDisplay = ({ symbol, basePair, rate }: ExchangeRateDisplayProps) => {
   return (
     <Card className="max-w-xl bg-secondary border-none shadow-none">
       <CardHeader>
@@ -16,7 +16,7 @@ export const ExchangeRateDisplay = ({ currency, basePair, rate }: ExchangeRateDi
       </CardHeader>
       <CardContent>
         <p className="text-2xl font-bold">
-          1 {currency.toUpperCase()} = {parseFloat(rate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {basePair.toUpperCase()}
+          1 {symbol.toUpperCase()} = {parseFloat(rate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {basePair.toUpperCase()}
         </p>
       </CardContent>
     </Card>
