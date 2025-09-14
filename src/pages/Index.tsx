@@ -248,7 +248,7 @@ const Index = () => {
       } else {
         setMessages((prev) => [...prev, { role: "model", content: responseText }]);
       }
-    } catch (error)_ {
+    } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to get response from AI model.";
       showError(errorMessage);
       setMessages((prev) => [...prev, { role: "model", content: `Sorry, something went wrong: ${errorMessage}` }]);
