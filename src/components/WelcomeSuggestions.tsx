@@ -48,7 +48,7 @@ const upcomingFeatures = [
 
 export const WelcomeSuggestions = ({ onSuggestionClick }: WelcomeSuggestionsProps) => {
   return (
-    <div className="flex flex-col items-center justify-center h-full text-center py-8">
+    <div className="flex flex-col items-center justify-center text-center py-8">
       <h2 className="text-2xl font-bold text-foreground">Tatum AI Agent</h2>
       <p className="text-muted-foreground mt-2 max-w-xl mx-auto">
         Your expert assistant for blockchain data analysis. You can ask for wallet balances, transaction histories, NFT details, or even simulate transactions.
