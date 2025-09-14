@@ -1,4 +1,4 @@
-import { Wallet, History, ScanSearch, BotMessageSquare, Sparkles, Coins } from "lucide-react";
+import { Wallet, History, ScanSearch, BotMessageSquare, Sparkles, Coins, UploadCloud } from "lucide-react";
 
 interface WelcomeSuggestionsProps {
   onSuggestionClick: (suggestion: string) => void;
@@ -35,6 +35,12 @@ const suggestions = [
     description: "for crypto/fiat pairs",
     prompt: "I want to get an exchange rate",
   },
+  {
+    icon: <UploadCloud className="h-6 w-6 mb-2" />,
+    title: "Upload a File to IPFS",
+    description: "Store a file on the decentralized web",
+    prompt: "I want to upload a file to IPFS",
+  },
 ];
 
 const upcomingFeatures = [
@@ -62,7 +68,7 @@ export const WelcomeSuggestions = ({ onSuggestionClick }: WelcomeSuggestionsProp
       <p className="text-gray-300 mt-2 mb-8 max-w-xl mx-auto">
         Get started by selecting an option below or typing your own query.
       </p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-4xl">
         {suggestions.map((s) => (
           <button
             key={s.title}

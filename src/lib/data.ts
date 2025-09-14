@@ -64,6 +64,10 @@ Here are the available tools:
     - baseCurrency: The cryptocurrency symbol (e.g., "BTC", "ETH").
     - quoteCurrency: The fiat currency symbol (e.g., "USD", "EUR").
 
+- Tool: "upload_file_to_ipfs"
+  - Description: Uploads a file to the InterPlanetary File System (IPFS). Use this when the user wants to upload or store a file. This action does not require any parameters.
+  - Parameters: {}
+
 If the user's request does not require a tool (e.g., "hello", "who are you?"), respond with a conversational message. Do NOT output JSON in this case.
 
 Example user prompt for tool use: "Show me the native balance for 0x78E851C35326c9296485E9720D85CB3Bd153b428 on ethereum"

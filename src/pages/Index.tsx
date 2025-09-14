@@ -13,6 +13,7 @@ import { TransactionSimulationDisplay } from "@/components/TransactionSimulation
 import { SuggestionChips } from "@/components/SuggestionChips";
 import { WelcomeSuggestions } from "@/components/WelcomeSuggestions";
 import { ExchangeRateDisplay } from "@/components/ExchangeRateDisplay";
+import { IpfsUploader } from "@/components/IpfsUploader";
 import { getTatumSdk } from "@/lib/tatum";
 import { systemInstruction } from "@/lib/data";
 import { Message, PortfolioItem } from "@/lib/types";
@@ -199,6 +200,10 @@ const Index = () => {
               modelResponseContent = response.data
                 ? <ExchangeRateDisplay data={response.data} />
                 : `Sorry, I couldn't fetch the exchange rate for ${baseCurrency}/${quoteCurrency}.`;
+              break;
+            }
+            case "upload_file_to_ipfs": {
+              modelResponseContent = <IpfsUploader />;
               break;
             }
           }
