@@ -28,11 +28,11 @@ export const NftPortfolioDisplay = ({ address, nfts }: NftPortfolioDisplayProps)
         <h3 className="text-base font-semibold">
           NFT Portfolio
         </h3>
-        <p className="text-sm text-muted-foreground truncate" title={address}>{address}</p>
+        <p className="text-sm text-gray-300 truncate" title={address}>{address}</p>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         {nfts.map((nft) => (
-          <div key={`${nft.tokenAddress}-${nft.tokenId}`} className="bg-background rounded-lg overflow-hidden group transition-all hover:shadow-md">
+          <div key={`${nft.tokenAddress}-${nft.tokenId}`} className="bg-black/20 rounded-lg overflow-hidden group transition-all hover:shadow-md">
             <img
               src={ipfsToGateway(nft.metadata?.image || '/placeholder.svg')}
               alt={nft.metadata?.name || 'NFT Image'}
@@ -41,7 +41,7 @@ export const NftPortfolioDisplay = ({ address, nfts }: NftPortfolioDisplayProps)
             />
             <div className="p-2 text-xs">
               <p className="font-semibold truncate" title={nft.metadata?.name}>{nft.metadata?.name || 'Unnamed NFT'}</p>
-              <p className="text-muted-foreground">ID: {nft.tokenId}</p>
+              <p className="text-gray-300">ID: {nft.tokenId}</p>
             </div>
           </div>
         ))}

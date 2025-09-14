@@ -49,17 +49,17 @@ export const PortfolioDisplay = ({ address, portfolio }: PortfolioDisplayProps) 
         <h3 className="text-base font-semibold">
           Portfolio
         </h3>
-        <p className="text-sm text-muted-foreground truncate" title={address}>{address}</p>
+        <p className="text-sm text-gray-300 truncate" title={address}>{address}</p>
       </div>
       <div className="space-y-3">
         {portfolio.map((item, index) => (
-          <div key={index} className="flex justify-between items-center p-3 bg-background rounded-lg">
+          <div key={index} className="flex justify-between items-center p-3 bg-black/20 rounded-lg">
             <div>
               <p className="font-semibold">{item.asset || item.tokenAddress}</p>
-              <p className="text-sm text-muted-foreground">{formatBalance(item.balance, item.decimals)}</p>
+              <p className="text-sm text-gray-300">{formatBalance(item.balance, item.decimals)}</p>
             </div>
             <div className="text-right">
-              <Badge variant="outline" className="mt-1">{item.type.toUpperCase()}</Badge>
+              <Badge variant="outline" className="mt-1 border-white/30 text-white">{item.type.toUpperCase()}</Badge>
             </div>
           </div>
         ))}

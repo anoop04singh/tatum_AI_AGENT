@@ -22,19 +22,24 @@ export const TransactionHistoryDisplay = ({ address, transactions, chain }: Tran
         <h3 className="text-base font-semibold">
           Recent Transactions
         </h3>
-        <p className="text-sm text-muted-foreground truncate" title={address}>{address}</p>
+        <p className="text-sm text-gray-300 truncate" title={address}>{address}</p>
       </div>
       <div className="space-y-3">
         {transactions.slice(0, 5).map((tx) => (
-          <div key={tx.hash} className="p-3 bg-background rounded-lg text-xs break-all">
+          <div key={tx.hash} className="p-3 bg-black/20 rounded-lg text-xs break-all">
             <div className="flex justify-between items-center">
               <p className="font-semibold truncate w-48" title={tx.hash}>Hash: {tx.hash}</p>
-              <Badge variant={tx.transactionType === 'incoming' ? 'default' : 'secondary'}>{tx.transactionType.toUpperCase()}</Badge>
+              <Badge 
+                variant={tx.transactionType === 'incoming' ? 'default' : 'secondary'}
+                className={tx.transactionType !== 'incoming' ? 'bg-white/20 text-white border-transparent' : ''}
+              >
+                {tx.transactionType.toUpperCase()}
+              </Badge>
             </div>
             <p className="mt-1">From: <span className="font-mono">{tx.transactionType === 'incoming' ? tx.counterAddress : tx.address}</span></p>
             <p>To: <span className="font-mono">{tx.transactionType === 'incoming' ? tx.address : tx.counterAddress}</span></p>
             <p>Amount: <span className="font-semibold">{tx.amount}</span></p>
-            <p className="text-muted-foreground">Block: {tx.blockNumber}</p>
+            <p className="text-gray-300">Block: {tx.blockNumber}</p>
           </div>
         ))}
       </div>
