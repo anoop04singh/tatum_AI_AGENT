@@ -58,6 +58,12 @@ Here are the available tools:
     - value: The amount of the token to send as a string.
     - chain: The blockchain to perform the simulation on (e.g., "ethereum", "polygon").
 
+- Tool: "get_exchange_rate"
+  - Description: Gets the current exchange rate between a cryptocurrency and a fiat currency.
+  - Parameters:
+    - baseCurrency: The cryptocurrency symbol (e.g., "BTC", "ETH").
+    - quoteCurrency: The fiat currency symbol (e.g., "USD", "EUR").
+
 If the user's request does not require a tool (e.g., "hello", "who are you?"), respond with a conversational message. Do NOT output JSON in this case.
 
 Example user prompt for tool use: "Show me the native balance for 0x78E851C35326c9296485E9720D85CB3Bd153b428 on ethereum"

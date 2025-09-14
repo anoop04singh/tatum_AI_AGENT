@@ -12,6 +12,7 @@ import { NftPortfolioDisplay } from "@/components/NftPortfolioDisplay";
 import { TransactionSimulationDisplay } from "@/components/TransactionSimulationDisplay";
 import { SuggestionChips } from "@/components/SuggestionChips";
 import { WelcomeSuggestions } from "@/components/WelcomeSuggestions";
+import { ExchangeRateDisplay } from "@/components/ExchangeRateDisplay";
 import { getTatumSdk } from "@/lib/tatum";
 import { systemInstruction } from "@/lib/data";
 import { Message, PortfolioItem } from "@/lib/types";
@@ -73,19 +74,6 @@ const Index = () => {
       if (parsedResponse && parsedResponse.action && parsedResponse.parameters) {
         try {
           const { action, parameters } = parsedResponse;
-          const { chain } = parameters;
-
-          if (!chain) {
-            const modelMessage: Message = {
-              role: "model",
-              content: "Please select a blockchain to continue.",
-              suggestions: ['Ethereum', 'Polygon', 'Bitcoin', 'Solana']
-            };
-            setMessages(prev => [...prev, modelMessage]);
-            setPendingPrompt(promptToAI);
-            setIsLoading(false);
-            return;
-          }
           
           modelResponseContent = `I'm not sure how to help with that. You can ask me about wallet portfolios, transaction history, or NFT metadata.`;
 
@@ -93,7 +81,18 @@ const Index = () => {
             case "get_wallet_portfolio":
             case "get_fungible_balance":
             case "get_nft_balance": {
-              const { address } = parameters;
+              const { address, chain } = parameters;
+              if (!chain) {
+                const modelMessage: Message = {
+                  role: "model",
+                  content: "Please select a blockchain to continue.",
+                  suggestions: ['Ethereum', 'Polygon', 'Bitcoin', 'Solana']
+                };
+                setMessages(prev => [...prev, modelMessage]);
+                setPendingPrompt(promptToAI);
+                setIsLoading(false);
+                return;
+              }
               const tokenTypes = {
                 "get_wallet_portfolio": ['native'],
                 "get_fungible_balance": ['fungible'],
@@ -113,7 +112,18 @@ const Index = () => {
               break;
             }
             case "get_transaction_history": {
-              const { address } = parameters;
+              const { address, chain } = parameters;
+              if (!chain) {
+                const modelMessage: Message = {
+                  role: "model",
+                  content: "Please select a blockchain to continue.",
+                  suggestions: ['Ethereum', 'Polygon', 'Bitcoin', 'Solana']
+                };
+                setMessages(prev => [...prev, modelMessage]);
+                setPendingPrompt(promptToAI);
+                setIsLoading(false);
+                return;
+              }
               const tatum = await getTatumSdk(chain);
               const response = await tatum.address.getTransactions({ address, pageSize: 5 });
               if (response.error) throw new Error(response.error.message);
@@ -121,7 +131,18 @@ const Index = () => {
               break;
             }
             case "get_nft_metadata": {
-              const { tokenAddress, tokenId } = parameters;
+              const { tokenAddress, tokenId, chain } = parameters;
+              if (!chain) {
+                const modelMessage: Message = {
+                  role: "model",
+                  content: "Please select a blockchain to continue.",
+                  suggestions: ['Ethereum', 'Polygon', 'Bitcoin', 'Solana']
+                };
+                setMessages(prev => [...prev, modelMessage]);
+                setPendingPrompt(promptToAI);
+                setIsLoading(false);
+                return;
+              }
               const tatum = await getTatumSdk(chain);
               const response = await tatum.nft.getNftMetadata({ tokenAddress, tokenId });
               if (response.error) throw new Error(response.error.message);
@@ -131,7 +152,18 @@ const Index = () => {
               break;
             }
             case "simulate_native_transfer": {
-              const { from, to, value } = parameters;
+              const { from, to, value, chain } = parameters;
+              if (!chain) {
+                const modelMessage: Message = {
+                  role: "model",
+                  content: "Please select a blockchain to continue.",
+                  suggestions: ['Ethereum', 'Polygon', 'Bitcoin', 'Solana']
+                };
+                setMessages(prev => [...prev, modelMessage]);
+                setPendingPrompt(promptToAI);
+                setIsLoading(false);
+                return;
+              }
               const tatum = await getTatumSdk(chain, [TransactionSimulator]);
               const [integer, fraction = ''] = value.split('.');
               const paddedFraction = fraction.padEnd(18, '0').slice(0, 18);
@@ -142,10 +174,31 @@ const Index = () => {
               break;
             }
             case "simulate_erc20_transfer": {
-              const { from, to, tokenContractAddress, value } = parameters;
+              const { from, to, tokenContractAddress, value, chain } = parameters;
+              if (!chain) {
+                const modelMessage: Message = {
+                  role: "model",
+                  content: "Please select a blockchain to continue.",
+                  suggestions: ['Ethereum', 'Polygon', 'Bitcoin', 'Solana']
+                };
+                setMessages(prev => [...prev, modelMessage]);
+                setPendingPrompt(promptToAI);
+                setIsLoading(false);
+                return;
+              }
               const tatum = await getTatumSdk(chain, [TransactionSimulator]);
               const response = await tatum.extension(TransactionSimulator).erc20.simulateTransfer({ from, to, tokenContractAddress, value });
               modelResponseContent = <TransactionSimulationDisplay data={response} />;
+              break;
+            }
+            case "get_exchange_rate": {
+              const { baseCurrency, quoteCurrency } = parameters;
+              const tatum = await getTatumSdk('ethereum');
+              const response = await tatum.rates.getCurrentRate(baseCurrency, quoteCurrency);
+              if (response.error) throw new Error(response.error.message);
+              modelResponseContent = response.data
+                ? <ExchangeRateDisplay data={response.data} />
+                : `Sorry, I couldn't fetch the exchange rate for ${baseCurrency}/${quoteCurrency}.`;
               break;
             }
           }

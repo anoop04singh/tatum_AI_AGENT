@@ -1,4 +1,4 @@
-import { Wallet, History, ScanSearch, BotMessageSquare, Sparkles } from "lucide-react";
+import { Wallet, History, ScanSearch, BotMessageSquare, Sparkles, Coins } from "lucide-react";
 
 interface WelcomeSuggestionsProps {
   onSuggestionClick: (suggestion: string) => void;
@@ -28,6 +28,12 @@ const suggestions = [
     title: "Simulate a Transaction",
     description: "to see its outcome",
     prompt: "Simulate a transaction",
+  },
+  {
+    icon: <Coins className="h-6 w-6 mb-2" />,
+    title: "Get Exchange Rate",
+    description: "for crypto/fiat pairs",
+    prompt: "What's the price of Bitcoin in USD?",
   },
 ];
 

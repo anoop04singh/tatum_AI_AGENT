@@ -58,3 +58,11 @@ export interface SimulationResponse {
   balanceChanges: Record<string, { from: number; to: number }>;
   tokenTransfers: Record<string, any>;
 }
+
+export interface ExchangeRate {
+  id: string;
+  value: string;
+  basePair: string;
+  timestamp: number;
+  source: string;
+}
