@@ -33,7 +33,7 @@ const suggestions = [
     icon: <Coins className="h-6 w-6 mb-2" />,
     title: "Get Exchange Rate",
     description: "for crypto/fiat pairs",
-    prompt: "What's the price of Bitcoin in USD?",
+    prompt: "I want to get an exchange rate",
   },
 ];
 
