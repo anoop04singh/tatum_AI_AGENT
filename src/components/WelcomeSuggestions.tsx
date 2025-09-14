@@ -48,12 +48,12 @@ const upcomingFeatures = [
 
 export const WelcomeSuggestions = ({ onSuggestionClick }: WelcomeSuggestionsProps) => {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-8">
-      <h2 className="text-2xl font-bold text-foreground">Tatum AI Agent</h2>
-      <p className="text-muted-foreground mt-2 max-w-xl mx-auto">
+    <div className="flex flex-col items-center justify-center text-center py-8 text-white">
+      <h2 className="text-2xl font-bold">Tatum AI Agent</h2>
+      <p className="text-gray-300 mt-2 max-w-xl mx-auto">
         Your expert assistant for blockchain data analysis. You can ask for wallet balances, transaction histories, NFT details, or even simulate transactions.
       </p>
-      <p className="text-muted-foreground mt-2 mb-8 max-w-xl mx-auto">
+      <p className="text-gray-300 mt-2 mb-8 max-w-xl mx-auto">
         Get started by selecting an option below or typing your own query.
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
@@ -61,13 +61,13 @@ export const WelcomeSuggestions = ({ onSuggestionClick }: WelcomeSuggestionsProp
           <button
             key={s.title}
             onClick={() => onSuggestionClick(s.prompt)}
-            className="p-4 border rounded-lg text-left hover:bg-accent transition-colors"
+            className="p-4 border border-white/20 rounded-lg text-left hover:bg-white/10 transition-colors"
           >
             <div className="flex items-center gap-4">
               {s.icon}
               <div>
                 <p className="font-semibold">{s.title}</p>
-                <p className="text-sm text-muted-foreground">{s.description}</p>
+                <p className="text-sm text-gray-300">{s.description}</p>
               </div>
             </div>
           </button>
@@ -75,18 +75,18 @@ export const WelcomeSuggestions = ({ onSuggestionClick }: WelcomeSuggestionsProp
       </div>
 
       <div className="mt-12 w-full max-w-2xl">
-        <h3 className="text-lg font-semibold text-foreground flex items-center justify-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
+        <h3 className="text-lg font-semibold flex items-center justify-center gap-2">
+            <Sparkles className="h-5 w-5 text-blue-400" />
             Upcoming Features
         </h3>
-        <p className="text-muted-foreground mt-2 text-sm">
+        <p className="text-gray-300 mt-2 text-sm">
           We're constantly working to expand the agent's capabilities. Here's what's next:
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
             {upcomingFeatures.map((feature) => (
-                <div key={feature.title} className="p-4 border rounded-lg bg-secondary/50">
+                <div key={feature.title} className="p-4 border border-white/20 rounded-lg bg-white/10">
                     <p className="font-semibold text-sm">{feature.title}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{feature.description}</p>
+                    <p className="text-xs text-gray-300 mt-1">{feature.description}</p>
                 </div>
             ))}
         </div>

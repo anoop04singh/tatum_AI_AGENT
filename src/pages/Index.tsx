@@ -195,11 +195,11 @@ const Index = () => {
   const lastMessage = messages[messages.length - 1];
 
   return (
-    <div className="flex flex-col h-screen bg-background">
+    <div className="flex flex-col h-screen">
       <Header />
       <main className="flex-1 flex flex-col items-center p-4 overflow-hidden">
-        <div className="w-full max-w-5xl flex-1 flex flex-col bg-background rounded-lg border shadow-sm min-h-0">
-          <div className={`flex-1 p-6 overflow-y-auto space-y-8 flex flex-col justify-start`}>
+        <div className="w-full max-w-5xl flex-1 flex flex-col bg-black/20 backdrop-blur-xl rounded-2xl border border-white/30 shadow-2xl shadow-black/50 min-h-0 overflow-hidden">
+          <div className={`flex-1 p-6 overflow-y-auto space-y-8 flex flex-col justify-start text-white`}>
             {apiKeysMissing ? (
               <div className="text-center text-destructive">
                 <AlertTriangle className="mx-auto h-12 w-12" />
@@ -219,8 +219,8 @@ const Index = () => {
                     <div
                       className={`max-w-2xl rounded-lg px-4 py-3 shadow-sm ${
                         msg.role === "user"
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-secondary"
+                          ? "bg-blue-500 text-white"
+                          : "bg-white/20"
                       }`}
                     >
                       {typeof msg.content === "string" ? (
@@ -233,9 +233,9 @@ const Index = () => {
                 ))}
                 {isLoading && (
                   <div className="flex items-start gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <div className="bg-secondary rounded-lg px-4 py-3 shadow-sm flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                      <p className="text-sm text-muted-foreground">Thinking...</p>
+                    <div className="bg-white/20 rounded-lg px-4 py-3 shadow-sm flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <p className="text-sm">Thinking...</p>
                     </div>
                   </div>
                 )}
@@ -251,16 +251,16 @@ const Index = () => {
               </>
             )}
           </div>
-          <div className="p-4 border-t bg-background">
+          <div className="p-4 border-t border-white/30 bg-transparent">
             <form onSubmit={handleSubmit} className="relative">
               <Input
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder={apiKeysMissing ? "API Keys not configured" : "Ask about a blockchain address..."}
-                className="pr-12 h-12 text-base"
+                className="pr-12 h-12 text-base bg-transparent text-white placeholder:text-gray-300 border-white/30 focus-visible:ring-offset-0 focus-visible:ring-1 focus-visible:ring-white"
                 disabled={isLoading || apiKeysMissing || !chat}
               />
-              <Button type="submit" size="icon" className="absolute top-1/2 right-2 -translate-y-1/2" disabled={isLoading || !prompt.trim() || apiKeysMissing || !chat}>
+              <Button type="submit" size="icon" className="absolute top-1/2 right-2 -translate-y-1/2 bg-white/20 hover:bg-white/30" disabled={isLoading || !prompt.trim() || apiKeysMissing || !chat}>
                 <Send className="h-5 w-5" />
               </Button>
             </form>
