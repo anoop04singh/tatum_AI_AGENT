@@ -248,7 +248,7 @@ const Index = () => {
   };
 
   const handleWelcomeSuggestionClick = async (suggestion: string) => {
-    setMessages([{ role: "user", content: suggestion }]);
+    setMessages((prev) => [...prev, { role: "user", content: suggestion }]);
     await executeAICall(suggestion);
   };
 
