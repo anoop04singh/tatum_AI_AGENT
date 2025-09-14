@@ -42,6 +42,9 @@ export const NftPortfolioDisplay = ({ address, nfts }: NftPortfolioDisplayProps)
             <div className="p-2 text-xs">
               <p className="font-semibold truncate" title={nft.metadata?.name}>{nft.metadata?.name || 'Unnamed NFT'}</p>
               <p className="text-gray-300">ID: {nft.tokenId}</p>
+              <p className="text-gray-400 truncate" title={nft.tokenAddress}>
+                {nft.tokenAddress}
+              </p>
             </div>
           </div>
         ))}
