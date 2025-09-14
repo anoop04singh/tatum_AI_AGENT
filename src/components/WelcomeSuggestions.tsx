@@ -33,9 +33,14 @@ const suggestions = [
 
 export const WelcomeSuggestions = ({ onSuggestionClick }: WelcomeSuggestionsProps) => {
   return (
-    <div className="flex flex-col items-center justify-center h-full text-center">
+    <div className="flex flex-col items-center justify-center h-full text-center py-8">
       <h2 className="text-2xl font-bold text-foreground">Tatum AI Agent</h2>
-      <p className="text-muted-foreground mt-2 mb-8">Ask me anything about blockchain data</p>
+      <p className="text-muted-foreground mt-2 max-w-xl mx-auto">
+        Your expert assistant for blockchain data analysis. You can ask for wallet balances, transaction histories, NFT details, or even simulate transactions.
+      </p>
+      <p className="text-muted-foreground mt-2 mb-8 max-w-xl mx-auto">
+        Get started by selecting an option below or typing your own query.
+      </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl">
         {suggestions.map((s) => (
           <button

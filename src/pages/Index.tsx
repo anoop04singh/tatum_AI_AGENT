@@ -47,7 +47,9 @@ const Index = () => {
   }, []);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length > 1) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
   }, [messages, isLoading]);
 
   const executeAICall = async (promptToAI: string) => {
@@ -81,7 +83,7 @@ const Index = () => {
             };
             setMessages(prev => [...prev, modelMessage]);
             setPendingPrompt(promptToAI);
-            setIsLoading(false); // Fix: Ensure loading is stopped
+            setIsLoading(false);
             return;
           }
           
@@ -197,60 +199,57 @@ const Index = () => {
       <Header />
       <main className="flex-1 flex flex-col items-center p-4 overflow-hidden">
         <div className="w-full max-w-5xl flex-1 flex flex-col bg-background rounded-lg border shadow-sm min-h-0">
-          <div className="flex-1 p-6 overflow-y-auto space-y-8">
-            {messages.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center h-full">
-                 {apiKeysMissing ? (
-                  <div className="text-center text-destructive">
-                    <AlertTriangle className="mx-auto h-12 w-12" />
-                    <h2 className="mt-4 text-2xl font-bold">Configuration Error</h2>
-                    <p className="mt-2">Your Gemini and/or Tatum API key is not configured. Please create a `.env` file and add your API keys.</p>
-                  </div>
-                ) : (
-                  <WelcomeSuggestions onSuggestionClick={handleWelcomeSuggestionClick} />
-                )}
+          <div className={`flex-1 p-6 overflow-y-auto space-y-8 flex flex-col ${messages.length === 0 ? 'justify-center' : 'justify-start'}`}>
+            {apiKeysMissing ? (
+              <div className="text-center text-destructive">
+                <AlertTriangle className="mx-auto h-12 w-12" />
+                <h2 className="mt-4 text-2xl font-bold">Configuration Error</h2>
+                <p className="mt-2">Your Gemini and/or Tatum API key is not configured. Please create a `.env` file and add your API keys.</p>
               </div>
             ) : (
-              messages.map((msg, index) => (
-                <div
-                  key={index}
-                  className={`flex items-start gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500 ${
-                    msg.role === "user" ? "justify-end" : "justify-start"
-                  }`}
-                >
+              <>
+                <WelcomeSuggestions onSuggestionClick={handleWelcomeSuggestionClick} />
+                {messages.map((msg, index) => (
                   <div
-                    className={`max-w-2xl rounded-lg px-4 py-3 shadow-sm ${
-                      msg.role === "user"
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-secondary"
+                    key={index}
+                    className={`flex items-start gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500 ${
+                      msg.role === "user" ? "justify-end" : "justify-start"
                     }`}
                   >
-                    {typeof msg.content === "string" ? (
-                      <p className="text-sm leading-relaxed">{msg.content}</p>
-                    ) : (
-                      msg.content
-                    )}
+                    <div
+                      className={`max-w-2xl rounded-lg px-4 py-3 shadow-sm ${
+                        msg.role === "user"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-secondary"
+                      }`}
+                    >
+                      {typeof msg.content === "string" ? (
+                        <p className="text-sm leading-relaxed">{msg.content}</p>
+                      ) : (
+                        msg.content
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))
+                ))}
+                {isLoading && (
+                  <div className="flex items-start gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="bg-secondary rounded-lg px-4 py-3 shadow-sm flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                      <p className="text-sm text-muted-foreground">Thinking...</p>
+                    </div>
+                  </div>
+                )}
+                {lastMessage?.role === 'model' && lastMessage.suggestions && !isLoading && (
+                  <div className="flex justify-start">
+                    <SuggestionChips
+                      suggestions={lastMessage.suggestions}
+                      onSuggestionClick={handleSuggestionClick}
+                    />
+                  </div>
+                )}
+                <div ref={messagesEndRef} />
+              </>
             )}
-            {isLoading && (
-              <div className="flex items-start gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <div className="bg-secondary rounded-lg px-4 py-3 shadow-sm flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground">Thinking...</p>
-                </div>
-              </div>
-            )}
-            {lastMessage?.role === 'model' && lastMessage.suggestions && !isLoading && (
-              <div className="flex justify-start">
-                <SuggestionChips
-                  suggestions={lastMessage.suggestions}
-                  onSuggestionClick={handleSuggestionClick}
-                />
-              </div>
-            )}
-            <div ref={messagesEndRef} />
           </div>
           <div className="p-4 border-t bg-background">
             <form onSubmit={handleSubmit} className="relative">
