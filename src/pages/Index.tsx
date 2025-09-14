@@ -281,12 +281,11 @@ const Index = () => {
                         msg.role === "user"
                           ? "bg-blue-500 text-white"
                           : "bg-white/20"
-                      }`}
+                      } ${msg.role === 'model' && typeof msg.content === 'string' ? 'prose prose-sm prose-invert max-w-none' : ''}`}
                     >
                       {typeof msg.content === "string" ? (
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm]}
-                          className="prose prose-sm prose-invert max-w-none"
                           components={{
                             p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
                             ul: ({ node, ...props }) => <ul className="list-disc pl-5 space-y-1" {...props} />,
