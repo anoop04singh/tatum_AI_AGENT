@@ -10,8 +10,8 @@ export const Header = () => {
         </h1>
       </div>
       <div className="flex items-center gap-6 text-sm text-white">
-        <a href="#" className="hover:underline">Readme</a>
-        <a href="#" className="hover:underline">Guide</a>
+        <a href="https://github.com/anoop04singh/tatum-AI-Agent" className="hover:underline">Readme</a>
+        <a href="https://medium.com/@singanoop04/tatum-ai-agent-your-conversational-gateway-to-blockchain-ce9fdd36e85b" className="hover:underline">Guide</a>
       </div>
     </header>
   );
