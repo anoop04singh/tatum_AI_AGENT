@@ -256,7 +256,7 @@ const Index = () => {
               <Input
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                placeholder={apiKeysMissing ? "API Keys not configured" : "Ask about a blockchain address..."}
+                placeholder={apiKeysMissing ? "API Keys not configured" : "Ask about wallets, transactions, NFTs, and more..."}
                 className="pr-12 h-12 text-base bg-transparent text-white placeholder:text-gray-300 border-white/30 focus-visible:ring-offset-0 focus-visible:ring-1 focus-visible:ring-white"
                 disabled={isLoading || apiKeysMissing || !chat}
               />
