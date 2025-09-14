@@ -1,4 +1,4 @@
-import { Wallet, History, ScanSearch, BotMessageSquare, Sparkles, Coins, UploadCloud } from "lucide-react";
+import { Wallet, History, ScanSearch, BotMessageSquare, Sparkles, Coins, UploadCloud, GalleryHorizontal } from "lucide-react";
 
 interface WelcomeSuggestionsProps {
   onSuggestionClick: (suggestion: string) => void;
@@ -10,6 +10,12 @@ const suggestions = [
     title: "Check Wallet Portfolio",
     description: "See the assets in a wallet",
     prompt: "I want to check a wallet's portfolio",
+  },
+  {
+    icon: <GalleryHorizontal className="h-6 w-6 mb-2" />,
+    title: "View NFT Collection",
+    description: "See all NFTs owned by an address",
+    prompt: "Show me the NFTs for an address",
   },
   {
     icon: <History className="h-6 w-6 mb-2" />,
