@@ -126,24 +126,16 @@ const Index = () => {
 
               const portfolio: PortfolioItem[] = [];
               if (nftBalanceResponse.data) {
-                for (const addressData of nftBalanceResponse.data) {
-                  for (const asset of addressData.assets) {
-                    for (const nft of asset.balance) {
-                      portfolio.push({
-                        address: addressData.address,
-                        tokenAddress: asset.tokenAddress,
-                        tokenId: nft.tokenId,
-                        balance: nft.balance,
-                        type: 'nft',
-                        chain: chain,
-                        metadata: nft.metadata ? {
-                          name: nft.metadata.name,
-                          description: nft.metadata.description,
-                          image: nft.metadata.image,
-                        } : undefined,
-                      });
-                    }
-                  }
+                for (const nft of nftBalanceResponse.data) {
+                  portfolio.push({
+                    address: address,
+                    tokenAddress: nft.tokenAddress,
+                    tokenId: nft.tokenId,
+                    balance: nft.balance,
+                    type: nft.type,
+                    chain: chain,
+                    metadata: nft.metadata,
+                  });
                 }
               }
               modelResponseContent = <NftPortfolioDisplay address={address} nfts={portfolio} />;
@@ -256,7 +248,7 @@ const Index = () => {
       } else {
         setMessages((prev) => [...prev, { role: "model", content: responseText }]);
       }
-    } catch (error) {
+    } catch (error)_ {
       const errorMessage = error instanceof Error ? error.message : "Failed to get response from AI model.";
       showError(errorMessage);
       setMessages((prev) => [...prev, { role: "model", content: `Sorry, something went wrong: ${errorMessage}` }]);
