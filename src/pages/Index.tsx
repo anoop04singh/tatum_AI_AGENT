@@ -259,7 +259,7 @@ const Index = () => {
       <Header />
       <main className="flex-1 flex flex-col items-center p-4 overflow-hidden">
         <div className="w-full max-w-5xl flex-1 flex flex-col bg-black/20 backdrop-blur-xl rounded-2xl border border-white/30 shadow-2xl shadow-black/50 min-h-0 overflow-hidden">
-          <div className={`flex-1 p-6 overflow-y-auto space-y-8 flex flex-col ${messages.length === 0 ? 'justify-center' : 'justify-start'} text-white`}>
+          <div className={`flex-1 p-6 overflow-y-auto space-y-8 flex flex-col justify-start text-white`}>
             {apiKeysMissing ? (
               <div className="text-center text-destructive">
                 <AlertTriangle className="mx-auto h-12 w-12" />
