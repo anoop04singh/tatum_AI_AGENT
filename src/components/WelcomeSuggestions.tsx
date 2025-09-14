@@ -1,4 +1,4 @@
-import { Wallet, History, ScanSearch, BotMessageSquare } from "lucide-react";
+import { Wallet, History, ScanSearch, BotMessageSquare, Sparkles } from "lucide-react";
 
 interface WelcomeSuggestionsProps {
   onSuggestionClick: (suggestion: string) => void;
@@ -31,6 +31,21 @@ const suggestions = [
   },
 ];
 
+const upcomingFeatures = [
+    {
+        title: "AI-Powered Virtual Wallet",
+        description: "Manage your assets with an intelligent, conversational wallet.",
+    },
+    {
+        title: "LLM Wallet Interactions",
+        description: "Chat with your wallet to check balances and review activity.",
+    },
+    {
+        title: "Conversational Transactions",
+        description: "Initiate transfers and swaps simply by talking to the agent.",
+    },
+];
+
 export const WelcomeSuggestions = ({ onSuggestionClick }: WelcomeSuggestionsProps) => {
   return (
     <div className="flex flex-col items-center justify-center h-full text-center py-8">
@@ -57,6 +72,24 @@ export const WelcomeSuggestions = ({ onSuggestionClick }: WelcomeSuggestionsProp
             </div>
           </button>
         ))}
+      </div>
+
+      <div className="mt-12 w-full max-w-2xl">
+        <h3 className="text-lg font-semibold text-foreground flex items-center justify-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" />
+            Upcoming Features
+        </h3>
+        <p className="text-muted-foreground mt-2 text-sm">
+          We're constantly working to expand the agent's capabilities. Here's what's next:
+        </p>
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
+            {upcomingFeatures.map((feature) => (
+                <div key={feature.title} className="p-4 border rounded-lg bg-secondary/50">
+                    <p className="font-semibold text-sm">{feature.title}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{feature.description}</p>
+                </div>
+            ))}
+        </div>
       </div>
     </div>
   );
