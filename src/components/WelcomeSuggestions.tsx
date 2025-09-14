@@ -8,26 +8,26 @@ const suggestions = [
   {
     icon: <Wallet className="h-6 w-6 mb-2" />,
     title: "Check Wallet Portfolio",
-    description: "for 0x78E8... on ethereum",
-    prompt: "Show me the native balance for 0x78E851C35326c9296485E9720D85CB3Bd153b428 on ethereum",
+    description: "See the assets in a wallet",
+    prompt: "I want to check a wallet's portfolio",
   },
   {
     icon: <History className="h-6 w-6 mb-2" />,
     title: "Get Transaction History",
     description: "for a specific address",
-    prompt: "Get the transaction history for 0x78E851C35326c9296485E9720D85CB3Bd153b428 on ethereum",
+    prompt: "Show me the transaction history for an address",
   },
   {
     icon: <ScanSearch className="h-6 w-6 mb-2" />,
     title: "Fetch NFT Metadata",
     description: "from a contract address",
-    prompt: "Get NFT metadata for token 1 from 0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D on ethereum",
+    prompt: "I want to fetch NFT metadata",
   },
   {
     icon: <BotMessageSquare className="h-6 w-6 mb-2" />,
     title: "Simulate a Transaction",
     description: "to see its outcome",
-    prompt: "Simulate sending 0.05 ETH from 0x78E8... to 0xd8dA... on ethereum",
+    prompt: "Simulate a transaction",
   },
 ];
 
