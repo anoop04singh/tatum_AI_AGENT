@@ -18,6 +18,8 @@ import { getTatumSdk } from "@/lib/tatum";
 import { systemInstruction } from "@/lib/data";
 import { Message, PortfolioItem } from "@/lib/types";
 import { TransactionSimulator } from "@tatumio/transaction-simulator";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 const geminiApiKey = import.meta.env.VITE_GEMINI_API_KEY;
 const tatumApiKey = import.meta.env.VITE_TATUM_API_KEY;
@@ -266,7 +268,7 @@ const Index = () => {
               </div>
             ) : (
               <>
-                <WelcomeSuggestions onSuggestionClick={handleWelcomeSuggestionClick} />
+                {messages.length === 0 && <WelcomeSuggestions onSuggestionClick={handleWelcomeSuggestionClick} />}
                 {messages.map((msg, index) => (
                   <div
                     key={index}
@@ -282,7 +284,18 @@ const Index = () => {
                       }`}
                     >
                       {typeof msg.content === "string" ? (
-                        <p className="text-sm leading-relaxed">{msg.content}</p>
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          className="prose prose-sm prose-invert max-w-none"
+                          components={{
+                            p: ({ node, ...props }) => <p className="mb-2 last:mb-0" {...props} />,
+                            ul: ({ node, ...props }) => <ul className="list-disc pl-5 space-y-1" {...props} />,
+                            ol: ({ node, ...props }) => <ol className="list-decimal pl-5 space-y-1" {...props} />,
+                            li: ({ node, ...props }) => <li className="leading-relaxed" {...props} />,
+                          }}
+                        >
+                          {msg.content}
+                        </ReactMarkdown>
                       ) : (
                         msg.content
                       )}
