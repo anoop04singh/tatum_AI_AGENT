@@ -82,8 +82,7 @@ const Index = () => {
 
           switch (action) {
             case "get_wallet_portfolio":
-            case "get_fungible_balance":
-            case "get_nft_balance": {
+            case "get_fungible_balance": {
               const { address, chain } = parameters;
               if (!chain) {
                 const modelMessage: Message = {
@@ -99,19 +98,55 @@ const Index = () => {
               const tokenTypes = {
                 "get_wallet_portfolio": ['native'],
                 "get_fungible_balance": ['fungible'],
-                "get_nft_balance": ['nft'],
-              }[action] as ('native' | 'fungible' | 'nft')[];
+              }[action] as ('native' | 'fungible')[];
               
               const tatum = await getTatumSdk(chain);
               const balanceResponse = await tatum.address.getBalance({ addresses: [address], tokenTypes });
               if (balanceResponse.error) throw new Error(balanceResponse.error.message);
               const portfolio: PortfolioItem[] = balanceResponse.data.map(b => ({ ...b, chain }));
-
-              if (action === 'get_nft_balance') {
-                modelResponseContent = <NftPortfolioDisplay address={address} nfts={portfolio} />;
-              } else {
-                modelResponseContent = <PortfolioDisplay address={address} portfolio={portfolio} />;
+              modelResponseContent = <PortfolioDisplay address={address} portfolio={portfolio} />;
+              break;
+            }
+            case "get_nft_balance": {
+              const { address, chain } = parameters;
+              if (!chain) {
+                const modelMessage: Message = {
+                  role: "model",
+                  content: "Please select a blockchain to continue.",
+                  suggestions: ['Ethereum', 'Polygon', 'Bitcoin', 'Solana']
+                };
+                setMessages(prev => [...prev, modelMessage]);
+                setPendingPrompt(promptToAI);
+                setIsLoading(false);
+                return;
               }
+              const tatum = await getTatumSdk(chain);
+              const nftBalanceResponse = await tatum.nft.getBalance({ addresses: [address] });
+              if (nftBalanceResponse.error) throw new Error(nftBalanceResponse.error.message);
+
+              const portfolio: PortfolioItem[] = [];
+              if (nftBalanceResponse.data) {
+                for (const addressData of nftBalanceResponse.data) {
+                  for (const asset of addressData.assets) {
+                    for (const nft of asset.balance) {
+                      portfolio.push({
+                        address: addressData.address,
+                        tokenAddress: asset.tokenAddress,
+                        tokenId: nft.tokenId,
+                        balance: nft.balance,
+                        type: 'nft',
+                        chain: chain,
+                        metadata: nft.metadata ? {
+                          name: nft.metadata.name,
+                          description: nft.metadata.description,
+                          image: nft.metadata.image,
+                        } : undefined,
+                      });
+                    }
+                  }
+                }
+              }
+              modelResponseContent = <NftPortfolioDisplay address={address} nfts={portfolio} />;
               break;
             }
             case "get_transaction_history": {
